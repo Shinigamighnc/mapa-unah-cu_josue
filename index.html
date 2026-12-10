@@ -257,16 +257,11 @@
         function pop_EdificiosSecundarios_3(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <th scope="row">nombre_of</th>\
-                        <td>' + (feature.properties['nombre_of'] !== null ? autolinker.link(String(feature.properties['nombre_of']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>nombre_of</strong><br />' + (feature.properties['nombre_of'] !== null ? autolinker.link(String(feature.properties['nombre_of']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <th scope="row">tipo_uso</th>\
                         <td>' + (feature.properties['tipo_uso'] !== null ? autolinker.link(String(feature.properties['tipo_uso']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">facul/dep</th>\
-                        <td>' + (feature.properties['facul/dep'] !== null ? autolinker.link(String(feature.properties['facul/dep']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <th scope="row">pisos</th>\
@@ -277,8 +272,7 @@
                         <td>' + (feature.properties['accesible'] !== null ? autolinker.link(String(feature.properties['accesible']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">estado</th>\
-                        <td>' + (feature.properties['estado'] !== null ? autolinker.link(String(feature.properties['estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>estado</strong><br />' + (feature.properties['estado'] !== null ? autolinker.link(String(feature.properties['estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <th scope="row">sub_uso</th>\
@@ -289,16 +283,39 @@
                         <td>' + (feature.properties['zona_campu'] !== null ? autolinker.link(String(feature.properties['zona_campu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">etiq_ref</th>\
-                        <td>' + (feature.properties['etiq_ref'] !== null ? autolinker.link(String(feature.properties['etiq_ref']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
                         <th scope="row">area_m2</th>\
                         <td>' + (feature.properties['area_m2'] !== null ? autolinker.link(String(feature.properties['area_m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <th scope="row">perimet_m</th>\
                         <td>' + (feature.properties['perimet_m'] !== null ? autolinker.link(String(feature.properties['perimet_m']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">id_edifici</th>\
+                        <td>' + (feature.properties['id_edifici'] !== null ? autolinker.link(String(feature.properties['id_edifici']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">facultad</th>\
+                        <td>' + (feature.properties['facultad'] !== null ? autolinker.link(String(feature.properties['facultad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">anio_const</th>\
+                        <td>' + (feature.properties['anio_const'] !== null ? autolinker.link(String(feature.properties['anio_const']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">total_aula</th>\
+                        <td>' + (feature.properties['total_aula'] !== null ? autolinker.link(String(feature.properties['total_aula']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>total_bañ</strong><br />' + (feature.properties['total_bañ'] !== null ? autolinker.link(String(feature.properties['total_bañ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">x</th>\
+                        <td>' + (feature.properties['x'] !== null ? autolinker.link(String(feature.properties['x']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">y</th>\
+                        <td>' + (feature.properties['y'] !== null ? autolinker.link(String(feature.properties['y']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
