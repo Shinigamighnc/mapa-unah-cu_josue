@@ -83,6 +83,40 @@
       flex-shrink: 0;
       display: inline-block;
     }
+    /* Etiquetas estilo QGIS por ID */
+    .leaflet-tooltip.edificio-id-label {
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .leaflet-tooltip.edificio-id-label::before {
+      display: none;
+    }
+    .leaflet-tooltip.edificio-sec-label {
+      background: rgba(124, 45, 18, 0.85);
+      color: #fef3c7;
+      border: 1px solid rgba(254, 243, 199, 0.65);
+      border-radius: 4px;
+      padding: 0px 4px;
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .leaflet-tooltip.edificio-sec-label::before {
+      display: none;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col h-screen select-none">
@@ -389,6 +423,62 @@
     map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
     var autolinker = new Autolinker({ truncate: { length: 30, location: 'smart' } });
 
+    /* Marcado de círculo rojo al buscar / seleccionar */
+    var searchHighlightGroup = L.layerGroup().addTo(map);
+
+    function getFeatureCenterLatLng(lyr) {
+      if (!lyr) return null;
+      if (lyr.getBounds && typeof lyr.getBounds === 'function') {
+        var b = lyr.getBounds();
+        if (b && b.isValid && b.isValid()) {
+          return b.getCenter();
+        }
+      }
+      if (lyr.getLatLng && typeof lyr.getLatLng === 'function') {
+        return lyr.getLatLng();
+      }
+      return null;
+    }
+
+    function highlightFeaturesWithCircles(featuresList, focusFirst) {
+      searchHighlightGroup.clearLayers();
+      if (!Array.isArray(featuresList) || !featuresList.length) return;
+
+      var firstLayer = null;
+
+      featuresList.forEach(function (feat) {
+        layer_EdificiosPrincipales_4.eachLayer(function (lyr) {
+          if (lyr.feature === feat) {
+            if (!firstLayer) firstLayer = lyr;
+            var center = getFeatureCenterLatLng(lyr);
+            if (center) {
+              L.circleMarker(center, {
+                radius: 13,
+                color: '#dc2626',
+                weight: 3,
+                opacity: 1,
+                fillColor: '#ef4444',
+                fillOpacity: 0.14,
+                interactive: false
+              }).addTo(searchHighlightGroup);
+            }
+          }
+        });
+      });
+
+      if (focusFirst && firstLayer) {
+        if (firstLayer.getBounds) {
+          map.fitBounds(firstLayer.getBounds(), { padding: [60, 60], maxZoom: 19 });
+        } else if (firstLayer.getLatLng) {
+          map.setView(firstLayer.getLatLng(), 18);
+        }
+      }
+    }
+
+    function clearSearchHighlight() {
+      searchHighlightGroup.clearLayers();
+    }
+
     function setRightPanelState(open) {
       var rightSidebar = document.getElementById('rightSidebar');
       if (!rightSidebar) return;
@@ -688,6 +778,14 @@
       var zonaCampu = formatProp(p['zona_campu']);
       var accesible = formatProp(p['accesible']);
 
+      if (fid) {
+        layer.bindTooltip(fid, {
+          permanent: true,
+          direction: 'center',
+          className: 'edificio-sec-label'
+        });
+      }
+
       var panelHtml = '<div style="font-family: Inter, \'Segoe UI\', Arial, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.06);">' +
         '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
           '<span style="background: #f59e0b; color: #0f294a; font-weight: 700; padding: 3px 9px; border-radius: 5px; font-size: 12px;">' + fid + '</span>' +
@@ -730,7 +828,10 @@
         '</div>' +
       '</div>';
 
-      layer.on('click', function () { showFichaInRightPanel(panelHtml); });
+      layer.on('click', function () {
+        highlightFeaturesWithCircles([feature], false);
+        showFichaInRightPanel(panelHtml);
+      });
     }
 
     function style_EdificiosSecundarios_3_0() {
@@ -778,6 +879,15 @@
       var anioConst = formatProp(p['anio_const']);
       var coordX = formatProp(p['x'], 2);
       var coordY = formatProp(p['y'], 2);
+
+      var etiquetaId = idEdif || nombreOf;
+      if (etiquetaId) {
+        layer.bindTooltip(etiquetaId, {
+          permanent: true,
+          direction: 'center',
+          className: 'edificio-id-label'
+        });
+      }
 
       var facultadLogoBannerHtml =
         '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.05);">' +
@@ -856,6 +966,7 @@
         '</div>';
 
       layer.on('click', function () {
+        highlightFeaturesWithCircles([feature], false);
         showFichaInRightPanel(panelHtml);
         initFacultadLogoBanner(facultad, nombreOf);
         initMediaCarouselForEdificio(idEdif);
@@ -905,10 +1016,26 @@
 
     setBounds();
 
-    resetLabels([layer_EdificiosPrincipales_4]);
-    map.on("zoomend", function () { resetLabels([layer_EdificiosPrincipales_4]); });
-    map.on("layeradd", function () { resetLabels([layer_EdificiosPrincipales_4]); });
-    map.on("layerremove", function () { resetLabels([layer_EdificiosPrincipales_4]); });
+    function syncLayerTooltips(geoJsonLayer, enabled) {
+      if (!geoJsonLayer || !geoJsonLayer.eachLayer) return;
+      geoJsonLayer.eachLayer(function (lyr) {
+        if (!lyr.getTooltip || !lyr.getTooltip()) return;
+        if (enabled && map.hasLayer(geoJsonLayer)) {
+          if (!lyr.isTooltipOpen()) lyr.openTooltip();
+        } else {
+          if (lyr.isTooltipOpen()) lyr.closeTooltip();
+        }
+      });
+    }
+
+    function syncAllLabels() {
+      syncLayerTooltips(layer_EdificiosPrincipales_4, document.getElementById('chk_Principales')?.checked !== false);
+      syncLayerTooltips(layer_EdificiosSecundarios_3, document.getElementById('chk_Secundarios')?.checked !== false);
+    }
+
+    map.on('zoomend', syncAllLabels);
+    map.on('layeradd', syncAllLabels);
+    map.on('layerremove', syncAllLabels);
 
     function toggleLayerLegend(panelId, chevronId) {
       var panel = document.getElementById(panelId);
@@ -951,6 +1078,7 @@
           '<span class="text-[10px] font-mono font-bold text-unahBlue bg-blue-100 px-1.5 py-0.5 rounded shrink-0">' + (p.id_edifici || '') + '</span>';
 
         btn.onclick = function () {
+          highlightFeaturesWithCircles([f], false);
           layer_EdificiosPrincipales_4.eachLayer(function (lyr) {
             if (lyr.feature === f) {
               if (lyr.getBounds) {
@@ -987,6 +1115,7 @@
             } else {
               map.removeLayer(lyr);
             }
+            syncAllLabels();
           });
         }
       });
@@ -998,6 +1127,7 @@
     }
 
     function resetExtent() {
+      clearSearchHighlight();
       map.fitBounds(INITIAL_BOUNDS);
     }
 
@@ -1031,15 +1161,19 @@
           var q = val.toLowerCase().trim();
           if (!q || !window.json_EdificiosPrincipales_4) {
             searchResults.classList.add('hidden');
+            clearSearchHighlight();
             return;
           }
-          var matches = json_EdificiosPrincipales_4.features.filter(function (f) {
+          var allMatches = json_EdificiosPrincipales_4.features.filter(function (f) {
             var p = f.properties || {};
             return String(p.id_edifici || '').toLowerCase().includes(q) ||
                    String(p.nombre_of || '').toLowerCase().includes(q) ||
                    String(p.facultad || '').toLowerCase().includes(q);
-          }).slice(0, 8);
+          });
 
+          highlightFeaturesWithCircles(allMatches, false);
+
+          var matches = allMatches.slice(0, 8);
           searchResults.innerHTML = '';
           if (!matches.length) {
             searchResults.innerHTML = '<div class="p-2.5 text-xs text-slate-500">Sin resultados</div>';
@@ -1050,6 +1184,7 @@
               row.className = 'p-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2 text-xs';
               row.innerHTML = '<div class="min-w-0"><div class="font-bold text-slate-800 truncate">' + (p.nombre_of || p.id_edifici || '') + '</div><div class="text-[10px] text-slate-500 truncate">' + (p.facultad || '') + '</div></div><span class="text-[10px] font-mono font-bold text-unahBlue bg-blue-100 px-1.5 py-0.5 rounded">' + (p.id_edifici || '') + '</span>';
               row.onclick = function () {
+                highlightFeaturesWithCircles([f], false);
                 layer_EdificiosPrincipales_4.eachLayer(function (lyr) {
                   if (lyr.feature === f) {
                     if (lyr.getBounds) map.fitBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 19 });
@@ -1072,6 +1207,7 @@
         searchInput.value = '';
         clearSearchBtn.classList.add('hidden');
         if (searchResults) searchResults.classList.add('hidden');
+        clearSearchHighlight();
         populateEdificiosList('');
       });
     }
@@ -1100,6 +1236,7 @@
       }
       bindLayerCheckboxes();
       populateEdificiosList('');
+      syncAllLabels();
       refreshMapLayout();
     });
   </script>
