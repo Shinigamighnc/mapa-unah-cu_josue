@@ -361,7 +361,7 @@
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas y Facultades:</strong> Activa o desactiva las capas y despliega la flecha de cada botón para ver sus colores y facultades.</p>
-        <p><strong class="text-slate-800">Fachadas y Directorios:</strong> En los Edificios Principales puedes alternar entre la fotografía de fachada y el directorio con las flechas del visor.</p>
+        <p><strong class="text-slate-800">Fachadas, Interiores y Directorios:</strong> En los Edificios Principales puedes recorrer la fachada, las fotografías internas y el directorio con las flechas del visor.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
       <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
@@ -538,9 +538,10 @@
       }
     }
 
-    /* Carrusel de Fachada y Directorio para Edificios Principales */
+    /* Carrusel de Fachada, Interiores y Directorio para Edificios Principales */
     var mediaSlidesState = [];
     var mediaCurrentIndex = 0;
+    var MAX_INTERIOR_PHOTOS = 10;
 
     function buildMediaCandidates(idEdif) {
       var rawId = String(idEdif || '').trim();
@@ -550,10 +551,15 @@
         rawId.toUpperCase(),
         rawId.toLowerCase()
       ]));
-      var exts = ['jfif', 'jpg', 'jpeg', 'png', 'webp'];
+      var exts = ['jpg', 'jpeg', 'jfif', 'png', 'webp'];
 
       var fachadaUrls = [];
+      var interiorGroups = [];
       var directorioUrls = [];
+
+      for (var i = 1; i <= MAX_INTERIOR_PHOTOS; i++) {
+        interiorGroups.push({ idx: i, urls: [] });
+      }
 
       variants.forEach(function (v) {
         var encFolder = encodeURIComponent('edificio_' + v);
@@ -561,27 +567,56 @@
         exts.forEach(function (ext) {
           fachadaUrls.push('imagenes_unah/' + encFolder + '/' + encFile + '.' + ext);
           directorioUrls.push('imagenes_unah/directorios/' + encFile + '.' + ext);
+          for (var n = 1; n <= MAX_INTERIOR_PHOTOS; n++) {
+            interiorGroups[n - 1].urls.push('imagenes_unah/' + encFolder + '/' + encFile + '_' + n + '.' + ext);
+          }
         });
       });
 
-      return [
-        { label: 'Fachada del Edificio', candidates: fachadaUrls },
-        { label: 'Directorio del Edificio', candidates: directorioUrls }
+      var slides = [
+        { label: 'Fachada del Edificio', candidates: fachadaUrls, optional: false }
       ];
+
+      interiorGroups.forEach(function (grp) {
+        slides.push({
+          label: 'Interior del Edificio (' + grp.idx + ')',
+          candidates: grp.urls,
+          optional: true
+        });
+      });
+
+      slides.push({
+        label: 'Directorio del Edificio',
+        candidates: directorioUrls,
+        optional: false
+      });
+
+      return slides;
+    }
+
+    function updateSlideHeaderCounter() {
+      var labelEl = document.getElementById('fichaMediaLabel');
+      var counterEl = document.getElementById('fichaMediaCounter');
+      var visibleSlides = mediaSlidesState.filter(function (s) { return !s._missing; });
+      if (!visibleSlides.length) return;
+
+      var currentSlide = mediaSlidesState[mediaCurrentIndex] || visibleSlides[0];
+      var pos = visibleSlides.indexOf(currentSlide);
+      if (pos === -1) pos = 0;
+
+      if (labelEl) labelEl.textContent = currentSlide.label;
+      if (counterEl) counterEl.textContent = (pos + 1) + ' / ' + visibleSlides.length;
     }
 
     function renderActiveMediaSlide() {
       var imgEl = document.getElementById('fichaMediaImg');
-      var labelEl = document.getElementById('fichaMediaLabel');
-      var counterEl = document.getElementById('fichaMediaCounter');
       var emptyEl = document.getElementById('fichaMediaEmpty');
       var linkEl = document.getElementById('fichaMediaOpenLink');
 
       if (!imgEl || !mediaSlidesState.length) return;
 
       var slide = mediaSlidesState[mediaCurrentIndex] || mediaSlidesState[0];
-      if (labelEl) labelEl.textContent = slide.label;
-      if (counterEl) counterEl.textContent = (mediaCurrentIndex + 1) + ' / ' + mediaSlidesState.length;
+      updateSlideHeaderCounter();
 
       var candidateIdx = 0;
       var candidates = slide.candidates || [];
@@ -597,12 +632,14 @@
       imgEl.classList.remove('hidden');
 
       imgEl.onload = function () {
+        slide._missing = false;
         imgEl.classList.remove('hidden');
         if (emptyEl) emptyEl.classList.add('hidden');
         if (linkEl) {
           linkEl.href = imgEl.src;
           linkEl.classList.remove('hidden');
         }
+        updateSlideHeaderCounter();
       };
 
       imgEl.onerror = function () {
@@ -610,6 +647,8 @@
         if (candidateIdx < candidates.length) {
           imgEl.src = candidates[candidateIdx];
         } else {
+          slide._missing = true;
+          updateSlideHeaderCounter();
           imgEl.classList.add('hidden');
           if (linkEl) linkEl.classList.add('hidden');
           if (emptyEl) {
@@ -624,14 +663,52 @@
 
     function stepFichaMedia(delta) {
       if (!mediaSlidesState.length) return;
-      mediaCurrentIndex = (mediaCurrentIndex + delta + mediaSlidesState.length) % mediaSlidesState.length;
+      var total = mediaSlidesState.length;
+      var nextIdx = mediaCurrentIndex;
+
+      for (var step = 0; step < total; step++) {
+        nextIdx = (nextIdx + delta + total) % total;
+        var candidateSlide = mediaSlidesState[nextIdx];
+        if (!candidateSlide._missing) {
+          mediaCurrentIndex = nextIdx;
+          renderActiveMediaSlide();
+          return;
+        }
+      }
+
+      mediaCurrentIndex = (mediaCurrentIndex + delta + total) % total;
       renderActiveMediaSlide();
+    }
+
+    function probeOptionalInteriorSlides() {
+      mediaSlidesState.forEach(function (slide, idx) {
+        if (!slide.optional || !slide.candidates || !slide.candidates.length) return;
+        var testIdx = 0;
+        var probe = new Image();
+        probe.onload = function () {
+          slide._missing = false;
+          updateSlideHeaderCounter();
+        };
+        probe.onerror = function () {
+          testIdx++;
+          if (testIdx < slide.candidates.length) {
+            probe.src = slide.candidates[testIdx];
+          } else {
+            slide._missing = true;
+            updateSlideHeaderCounter();
+          }
+        };
+        probe.src = slide.candidates[0];
+      });
     }
 
     function initMediaCarouselForEdificio(idEdif) {
       mediaSlidesState = buildMediaCandidates(idEdif);
       mediaCurrentIndex = 0;
-      setTimeout(renderActiveMediaSlide, 10);
+      setTimeout(function () {
+        renderActiveMediaSlide();
+        probeOptionalInteriorSlides();
+      }, 10);
     }
 
     var measureControl = new L.Control.Measure({
@@ -874,7 +951,7 @@
         '<div style="margin-top: 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;">' +
           '<div style="background: #0f294a; color: #ffffff; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700;">' +
             '<span id="fichaMediaLabel">Fachada del Edificio</span>' +
-            '<span id="fichaMediaCounter" style="background: rgba(255,255,255,0.16); color: #f2a900; padding: 2px 7px; border-radius: 999px; font-family: monospace; font-size: 10px;">1 / 2</span>' +
+            '<span id="fichaMediaCounter" style="background: rgba(255,255,255,0.16); color: #f2a900; padding: 2px 7px; border-radius: 999px; font-family: monospace; font-size: 10px;">1 / 1</span>' +
           '</div>' +
           '<div style="position: relative; width: 100%; height: 220px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden;">' +
             '<img id="fichaMediaImg" alt="Vista del edificio" style="width: 100%; height: 100%; object-fit: cover; display: block;" />' +
@@ -883,7 +960,7 @@
             '<button type="button" onclick="stepFichaMedia(1)" title="Siguiente" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 999px; background: rgba(15,41,74,0.85); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;">&#8250;</button>' +
           '</div>' +
           '<div style="padding: 6px 10px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #475569;">' +
-            '<span>Usa &#8249; y &#8250; para ver Fachada / Directorio</span>' +
+            '<span>Usa &#8249; y &#8250; para ver Fachada / Interiores / Directorio</span>' +
             '<a id="fichaMediaOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden" style="color: #004b87; font-weight: 600; text-decoration: underline;">Ampliar</a>' +
           '</div>' +
         '</div>';
