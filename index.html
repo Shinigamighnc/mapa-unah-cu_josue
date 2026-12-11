@@ -92,10 +92,6 @@
       font-size: 12px;
       border-radius: 6px;
     }
-    .leaflet-popup-content-wrapper {
-      border-radius: 10px;
-      padding: 2px;
-    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col h-screen select-none">
@@ -269,7 +265,7 @@
     </main>
 
     <!-- 4. PANEL LATERAL DERECHO: FICHA TÉCNICA SELECCIONADA -->
-    <aside id="rightSidebar" class="w-full md:w-[360px] max-w-full bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden z-20 shrink-0 shadow-xl md:shadow-none transition-transform duration-300">
+    <aside id="rightSidebar" class="w-full md:w-[390px] max-w-full bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden z-20 shrink-0 shadow-xl md:shadow-none transition-transform duration-300">
       <div class="bg-gradient-to-br from-unahBlue via-unahBlue to-unahLightBlue text-white p-4 shrink-0 border-b border-unahGold/40 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="clipboard-list" class="w-4 h-4 text-unahGold"></i>
@@ -280,8 +276,8 @@
         </button>
       </div>
 
-      <div id="rightPanelBody" class="flex-1 overflow-y-auto p-4 space-y-3 select-text">
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-slate-700 leading-relaxed">
+      <div id="rightPanelBody" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text bg-slate-50/50">
+        <div class="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 leading-relaxed shadow-2xs">
           Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica, o usa el buscador y la herramienta de medición en el panel izquierdo.
         </div>
       </div>
@@ -303,7 +299,7 @@
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas:</strong> Activa o desactiva <em>Edificios Principales</em>, <em>Edificios Secundarios</em>, <em>Limites_CU</em>, <em>Calles</em> y <em>OSM Standard</em> desde el panel izquierdo o desde el árbol de capas.</p>
         <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o los controles nativos de búsqueda y regla de medición en el panel izquierdo.</p>
-        <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha en el panel derecho y en su *popup* de Leaflet.</p>
+        <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha únicamente en el panel derecho.</p>
       </div>
       <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
         <button type="button" onclick="closeHelpModal()" class="bg-unahBlue text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-unahLightBlue">Entendido</button>
@@ -341,64 +337,6 @@
     var hash = new L.Hash(map);
     map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
     var autolinker = new Autolinker({ truncate: { length: 30, location: 'smart' } });
-
-    function removeEmptyRowsFromPopupContent(content, feature) {
-      var tempDiv = document.createElement('div');
-      tempDiv.innerHTML = content;
-      var rows = tempDiv.querySelectorAll('tr');
-      for (var i = 0; i < rows.length; i++) {
-        var td = rows[i].querySelector('td.visible-with-data');
-        var key = td ? td.id : '';
-        if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
-          rows[i].parentNode.removeChild(rows[i]);
-        }
-      }
-      return tempDiv.innerHTML;
-    }
-
-    function addClassToPopupIfMedia(content, popup) {
-      var tempDiv = document.createElement('div');
-      tempDiv.innerHTML = content;
-      var imgTd = tempDiv.querySelector('td img');
-      if (imgTd) {
-        var src = imgTd.getAttribute('src');
-        if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
-          popup._contentNode.classList.add('media');
-          var img = popup._contentNode.querySelector('td img');
-          if (img) {
-            if (img.complete && img.naturalHeight > 0) {
-              popup.update();
-            } else {
-              img.addEventListener('load', function () { popup.update(); });
-              img.addEventListener('error', function () { popup.update(); });
-            }
-          }
-        } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
-          var audio = document.createElement('audio');
-          audio.controls = true;
-          audio.src = src;
-          imgTd.parentNode.replaceChild(audio, imgTd);
-          popup._contentNode.classList.add('media');
-          setTimeout(function () { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
-        } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
-          var video = document.createElement('video');
-          video.controls = true;
-          video.src = src;
-          video.style.width = "400px";
-          video.style.height = "300px";
-          video.style.maxHeight = "60vh";
-          video.style.maxWidth = "60vw";
-          imgTd.parentNode.replaceChild(video, imgTd);
-          popup._contentNode.classList.add('media');
-          video.addEventListener('loadedmetadata', function () { popup.update(); });
-          setTimeout(function () { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
-        } else {
-          popup._contentNode.classList.remove('media');
-        }
-      } else {
-        popup._contentNode.classList.remove('media');
-      }
-    }
 
     function showFichaInRightPanel(htmlContent) {
       var body = document.getElementById('rightPanelBody');
@@ -439,11 +377,12 @@
     map.addLayer(layer_OSMStandard_0);
 
     function pop_calles_1(feature, layer) {
-      var popupContent = '<table><tr><td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr></table>';
-      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
-      layer.on('click', function () { showFichaInRightPanel(content); });
-      layer.bindPopup(content, { maxHeight: 400 });
+      var idVal = feature.properties && feature.properties['id'] !== null && feature.properties['id'] !== undefined ? feature.properties['id'] : '';
+      var panelHtml = '<div style="font-family: Inter, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff;">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; font-weight: 700; font-size: 13px;">VÍA / CALLE</div>' +
+        '<div style="padding: 14px; font-size: 13px; color: #0f172a;"><strong>ID:</strong> ' + idVal + '</div>' +
+      '</div>';
+      layer.on('click', function () { showFichaInRightPanel(panelHtml); });
     }
 
     function style_calles_1_0() {
@@ -478,11 +417,12 @@
     map.addLayer(layer_calles_1);
 
     function pop_Limites_CU_2(feature, layer) {
-      var popupContent = '<table><tr><td colspan="2">' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr></table>';
-      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
-      layer.on('click', function () { showFichaInRightPanel(content); });
-      layer.bindPopup(content, { maxHeight: 400 });
+      var fidVal = feature.properties && feature.properties['fid'] !== null && feature.properties['fid'] !== undefined ? feature.properties['fid'] : '';
+      var panelHtml = '<div style="font-family: Inter, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff;">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; font-weight: 700; font-size: 13px;">LÍMITE CIUDAD UNIVERSITARIA</div>' +
+        '<div style="padding: 14px; font-size: 13px; color: #0f172a;"><strong>FID:</strong> ' + fidVal + '</div>' +
+      '</div>';
+      layer.on('click', function () { showFichaInRightPanel(panelHtml); });
     }
 
     function style_Limites_CU_2_0() {
@@ -520,7 +460,7 @@
       if (typeof decimals === 'number' && !isNaN(parseFloat(val))) {
         return Number(parseFloat(val).toFixed(decimals));
       }
-      return autolinker.link(String(val).replace(/'/g, '\'').toLocaleString());
+      return String(val).replace(/<[^>]*>/g, '').trim();
     }
 
     function pop_EdificiosSecundarios_3(feature, layer) {
@@ -537,52 +477,49 @@
       var zonaCampu = formatProp(p['zona_campu']);
       var accesible = formatProp(p['accesible']);
 
-      var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
-        '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
-          '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' + fid + '</span>' +
-          '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' + faculDep + '</span>' +
+      var panelHtml = '<div style="font-family: Inter, \'Segoe UI\', Arial, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.06);">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+          '<span style="background: #f59e0b; color: #0f294a; font-weight: 700; padding: 3px 9px; border-radius: 5px; font-size: 12px;">' + fid + '</span>' +
+          '<span style="background: #2563eb; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;">' + faculDep + '</span>' +
         '</div>' +
-        '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
-          '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2;">' + nombreOf + '</div>' +
-          '<div style="font-size: 10px; color: #64748b;">' + faculDep + '</div>' +
+        '<div style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0;">' +
+          '<div style="font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25;">' + nombreOf + '</div>' +
+          '<div style="font-size: 12px; color: #64748b; margin-top: 3px;">' + faculDep + '</div>' +
         '</div>' +
-        '<div style="padding: 6px 10px; background: #f8fafc;">' +
-          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">FICHA TÉCNICA · ' + fid + '</div>' +
-          '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.3;">' +
+        '<div style="padding: 12px 14px; background: #f8fafc;">' +
+          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 10px;">FICHA TÉCNICA · ' + fid + '</div>' +
+          '<div style="font-size: 12px; color: #334155; margin-bottom: 10px; line-height: 1.45; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">' +
             '<div><strong>Uso:</strong> ' + tipoUso + ' · <strong>Sub-uso:</strong> ' + subUso + '</div>' +
           '</div>' +
-          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 8px -8px;">' +
             '<tr>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Área</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
               '</td>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Pisos</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Pisos</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + pisos + '</div>' +
               '</td>' +
             '</tr>' +
             '<tr>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Perímetro</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (perimetM !== '' ? perimetM + ' m' : '') + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Perímetro</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + (perimetM !== '' ? perimetM + ' m' : '') + '</div>' +
               '</td>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Estado</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + estado + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Estado</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + estado + '</div>' +
               '</td>' +
             '</tr>' +
           '</table>' +
-          '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 6px; text-align: center; font-size: 9px; color: #475569;">' +
+          '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; text-align: center; font-size: 11px; color: #334155;">' +
             '<strong>ZONA:</strong> ' + zonaCampu + ' · <strong>ACCESIBLE:</strong> ' + accesible +
           '</div>' +
         '</div>' +
       '</div>';
 
-      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
-      layer.on('click', function () { showFichaInRightPanel(content); });
-      layer.bindPopup(content, { maxHeight: 400 });
+      layer.on('click', function () { showFichaInRightPanel(panelHtml); });
     }
 
     function style_EdificiosSecundarios_3_0() {
@@ -631,59 +568,56 @@
       var coordX = formatProp(p['x'], 2);
       var coordY = formatProp(p['y'], 2);
 
-      var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
-        '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
-          '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' + idEdif + '</span>' +
-          '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' + facultad + '</span>' +
+      var panelHtml = '<div style="font-family: Inter, \'Segoe UI\', Arial, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.06);">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+          '<span style="background: #f59e0b; color: #0f294a; font-weight: 700; padding: 3px 9px; border-radius: 5px; font-size: 12px;">' + idEdif + '</span>' +
+          '<span style="background: #2563eb; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;">' + facultad + '</span>' +
         '</div>' +
-        '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
-          '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2; text-transform: uppercase;">' + nombreOf + '</div>' +
-          '<div style="font-size: 10px; color: #64748b;">' + facultad + '</div>' +
+        '<div style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0;">' +
+          '<div style="font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25; text-transform: uppercase;">' + nombreOf + '</div>' +
+          '<div style="font-size: 12px; color: #64748b; margin-top: 3px;">' + facultad + '</div>' +
         '</div>' +
-        '<div style="padding: 6px 10px; background: #f8fafc;">' +
-          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">FICHA TÉCNICA · EDIFICIO ' + idEdif + '</div>' +
-          '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.35;">' +
+        '<div style="padding: 12px 14px; background: #f8fafc;">' +
+          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 10px;">FICHA TÉCNICA · EDIFICIO ' + idEdif + '</div>' +
+          '<div style="font-size: 12px; color: #334155; margin-bottom: 10px; line-height: 1.5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">' +
             '<div><strong>Ubicación:</strong> ' + zonaCampu + ' · <strong>Uso:</strong> ' + tipoUso + '</div>' +
-            '<div><strong>Sub-uso:</strong> ' + subUso + '</div>' +
+            '<div style="margin-top: 3px;"><strong>Sub-uso:</strong> ' + subUso + '</div>' +
           '</div>' +
-          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 6px -8px;">' +
             '<tr>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área construida</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Área construida</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
               '</td>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + pisos + '</div>' +
               '</td>' +
             '</tr>' +
           '</table>' +
-          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 8px -8px;">' +
             '<tr>' +
-              '<td style="width: 30%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Aulas</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalAula + '</div>' +
+              '<td style="width: 30%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Aulas</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalAula + '</div>' +
               '</td>' +
-              '<td style="width: 28%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Baños</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalBan + '</div>' +
+              '<td style="width: 28%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Baños</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalBan + '</div>' +
               '</td>' +
-              '<td style="width: 42%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Año de construcción</div>' +
-                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + anioConst + '</div>' +
+              '<td style="width: 42%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Año construcción</div>' +
+                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + anioConst + '</div>' +
               '</td>' +
             '</tr>' +
           '</table>' +
-          '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; text-align: center; font-size: 9px; color: #475569;">' +
+          '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 10px; text-align: center; font-size: 11px; color: #334155;">' +
             '<strong>COORDENADAS UTM:</strong> X: ' + coordX + ', Y: ' + coordY +
           '</div>' +
         '</div>' +
       '</div>';
 
-      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
-      layer.on('click', function () { showFichaInRightPanel(content); });
-      layer.bindPopup(content, { maxHeight: 420, maxWidth: 360 });
+      layer.on('click', function () { showFichaInRightPanel(panelHtml); });
     }
 
     function style_EdificiosPrincipales_4_0(feature) {
@@ -760,7 +694,6 @@
     map.on("layeradd", function () { resetLabels([layer_EdificiosPrincipales_4]); });
     map.on("layerremove", function () { resetLabels([layer_EdificiosPrincipales_4]); });
 
-    /* Mover controles de medida, búsqueda y capas al panel izquierdo sin perder funcionalidad */
     function mountControlsInSidebar() {
       var host = document.getElementById('nativeControlsHost');
       if (!host) return;
@@ -772,7 +705,6 @@
       if (layersEl) host.appendChild(layersEl);
     }
 
-    /* Poblar lista rápida desde json_EdificiosPrincipales_4 */
     function populateEdificiosList(filterText) {
       var listEl = document.getElementById('edificiosList');
       var countEl = document.getElementById('edifCountBadge');
@@ -810,7 +742,6 @@
               } else if (lyr.getLatLng) {
                 map.setView(lyr.getLatLng(), 18);
               }
-              lyr.openPopup();
               lyr.fire('click');
             }
           });
@@ -912,7 +843,6 @@
                   if (lyr.feature === f) {
                     if (lyr.getBounds) map.fitBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 19 });
                     else if (lyr.getLatLng) map.setView(lyr.getLatLng(), 18);
-                    lyr.openPopup();
                     lyr.fire('click');
                   }
                 });
