@@ -186,8 +186,7 @@
               <i data-lucide="building-2" class="w-4 h-4 text-unahBlue shrink-0"></i>
               <span class="truncate">Edificios Principales</span>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">4</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="toggleLayerLegend('legend_Principales', 'chevron_Principales')" class="p-1 rounded hover:bg-blue-100 text-slate-600 transition" title="Desplegar clasificaciones por facultad">
                 <i id="chevron_Principales" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
@@ -216,8 +215,7 @@
               <i data-lucide="building" class="w-4 h-4 text-orange-600 shrink-0"></i>
               <span class="truncate">Edificios Secundarios</span>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">3</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="toggleLayerLegend('legend_Secundarios', 'chevron_Secundarios')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
                 <i id="chevron_Secundarios" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
@@ -236,8 +234,7 @@
               <i data-lucide="scan" class="w-4 h-4 text-purple-700 shrink-0"></i>
               <span class="truncate">Limites_CU</span>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">2</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="toggleLayerLegend('legend_Limites', 'chevron_Limites')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
                 <i id="chevron_Limites" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
@@ -256,8 +253,7 @@
               <i data-lucide="route" class="w-4 h-4 text-red-600 shrink-0"></i>
               <span class="truncate">Calles</span>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">1</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="toggleLayerLegend('legend_Calles', 'chevron_Calles')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
                 <i id="chevron_Calles" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
@@ -276,8 +272,7 @@
               <i data-lucide="map" class="w-4 h-4 text-emerald-700 shrink-0"></i>
               <span class="truncate">OSM Standard</span>
             </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono text-slate-500">0</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="toggleLayerLegend('legend_OSM', 'chevron_OSM')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar información de capa base">
                 <i id="chevron_OSM" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
@@ -681,7 +676,7 @@
     }
 
     function probeOptionalInteriorSlides() {
-      mediaSlidesState.forEach(function (slide, idx) {
+      mediaSlidesState.forEach(function (slide) {
         if (!slide.optional || !slide.candidates || !slide.candidates.length) return;
         var testIdx = 0;
         var probe = new Image();
