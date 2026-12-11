@@ -90,7 +90,7 @@
   <!-- 1. BARRA SUPERIOR (HEADER) -->
   <header class="bg-unahBlue text-white h-14 px-4 flex items-center justify-between shadow-md z-30 shrink-0 border-b-2 border-unahGold">
     <div class="flex items-center gap-3">
-      <button id="toggleLeftBtn" class="p-1.5 rounded-lg hover:bg-unahLightBlue transition md:hidden" title="Mostrar/Ocultar Capas">
+      <button id="toggleLeftBtn" type="button" class="p-1.5 rounded-lg hover:bg-unahLightBlue transition md:hidden" title="Mostrar/Ocultar Capas">
         <i data-lucide="layers" class="w-5 h-5 text-unahGold"></i>
       </button>
       <div class="bg-unahGold text-unahBlue p-1.5 rounded-lg font-bold flex items-center justify-center shadow">
@@ -132,7 +132,7 @@
         <i data-lucide="maximize" class="w-4 h-4 text-unahGold"></i>
         <span class="hidden lg:inline">Campus</span>
       </button>
-      <button type="button" onclick="toggleRightPanel()" id="btnToggleFicha" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Ficha técnica">
+      <button type="button" onclick="toggleRightPanel()" id="btnToggleFicha" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Mostrar/Ocultar ficha técnica">
         <i data-lucide="file-text" class="w-4 h-4 text-unahGold"></i>
         <span class="hidden xl:inline">Ficha</span>
       </button>
@@ -143,7 +143,7 @@
   </header>
 
   <!-- CONTENEDOR PRINCIPAL DE TRABAJO -->
-  <div class="flex-1 flex relative overflow-hidden">
+  <div class="flex-1 flex relative overflow-hidden w-full">
 
     <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS DESPLEGABLES Y LISTADO -->
     <aside id="leftSidebar" class="w-72 sm:w-80 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0 transition-transform duration-300 absolute md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
@@ -160,7 +160,7 @@
       <!-- 5 Botones / Tarjetas Desplegables de Capas -->
       <div class="p-3 border-b border-slate-200 space-y-2 overflow-y-auto max-h-[58%]">
 
-        <!-- 1. Edificios Principales (con clasificaciones por facultad) -->
+        <!-- 1. Edificios Principales -->
         <div class="rounded-lg bg-blue-50/60 border border-blue-200 overflow-hidden">
           <div class="flex items-center justify-between p-2 text-xs">
             <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
@@ -281,7 +281,7 @@
     </aside>
 
     <!-- 3. ÁREA CENTRAL: MAPA INTERACTIVO -->
-    <main class="flex-1 relative bg-slate-200 h-full">
+    <main id="mapContainer" class="flex-1 min-w-0 relative bg-slate-200 h-full">
       <div id="map"></div>
 
       <!-- Controles flotantes de zoom -->
@@ -310,20 +310,20 @@
     </main>
 
     <!-- 4. PANEL LATERAL DERECHO: FICHA TÉCNICA SELECCIONADA -->
-    <aside id="rightSidebar" class="w-full md:w-[390px] max-w-full bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden z-20 shrink-0 shadow-xl md:shadow-none transition-transform duration-300">
+    <aside id="rightSidebar" class="hidden w-full md:w-[400px] max-w-full bg-white border-l border-slate-200 flex-col h-full overflow-hidden z-20 shrink-0 shadow-xl md:shadow-none transition-all duration-300">
       <div class="bg-gradient-to-br from-unahBlue via-unahBlue to-unahLightBlue text-white p-4 shrink-0 border-b border-unahGold/40 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="clipboard-list" class="w-4 h-4 text-unahGold"></i>
           <h2 class="font-bold text-sm tracking-wide">Ficha del Elemento</h2>
         </div>
-        <button type="button" onclick="toggleRightPanel()" class="p-1 rounded-lg hover:bg-white/15 text-slate-200 hover:text-white transition" title="Ocultar panel">
+        <button type="button" onclick="toggleRightPanel(false)" class="p-1 rounded-lg hover:bg-white/15 text-slate-200 hover:text-white transition" title="Cerrar ficha">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <div id="rightPanelBody" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text bg-slate-50/50">
         <div class="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 leading-relaxed shadow-2xs">
-          Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica, o usa el buscador y la herramienta de medición en la barra superior.
+          Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica. Al cerrarla, el mapa se expande a todo el espacio disponible.
         </div>
       </div>
     </aside>
@@ -344,7 +344,7 @@
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas y Facultades:</strong> Activa o desactiva las capas y despliega la flecha de cada botón para ver sus colores y facultades.</p>
         <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o el botón <strong>Medir</strong> en la barra superior.</p>
-        <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha únicamente en el panel derecho.</p>
+        <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
       <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
         <button type="button" onclick="closeHelpModal()" class="bg-unahBlue text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-unahLightBlue">Entendido</button>
@@ -379,19 +379,36 @@
       zoomControl: false, maxZoom: 28, minZoom: 1
     }).fitBounds(INITIAL_BOUNDS);
 
+    function refreshMapLayout() {
+      if (typeof map !== 'undefined' && map) {
+        map.invalidateSize({ animate: false });
+      }
+    }
+
     var hash = new L.Hash(map);
     map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
     var autolinker = new Autolinker({ truncate: { length: 30, location: 'smart' } });
+
+    function setRightPanelState(open) {
+      var rightSidebar = document.getElementById('rightSidebar');
+      if (!rightSidebar) return;
+      if (open) {
+        rightSidebar.classList.remove('hidden');
+        rightSidebar.classList.add('flex');
+      } else {
+        rightSidebar.classList.add('hidden');
+        rightSidebar.classList.remove('flex');
+      }
+      setTimeout(refreshMapLayout, 50);
+      setTimeout(refreshMapLayout, 320);
+    }
 
     function showFichaInRightPanel(htmlContent) {
       var body = document.getElementById('rightPanelBody');
       if (body) {
         body.innerHTML = htmlContent;
       }
-      var rightSidebar = document.getElementById('rightSidebar');
-      if (rightSidebar && rightSidebar.classList.contains('hidden')) {
-        rightSidebar.classList.remove('hidden');
-      }
+      setRightPanelState(true);
     }
 
     var measureControl = new L.Control.Measure({
@@ -804,11 +821,11 @@
       map.fitBounds(INITIAL_BOUNDS);
     }
 
-    function toggleRightPanel() {
+    function toggleRightPanel(forceState) {
       var rightSidebar = document.getElementById('rightSidebar');
-      if (rightSidebar) {
-        rightSidebar.classList.toggle('hidden');
-      }
+      if (!rightSidebar) return;
+      var shouldOpen = typeof forceState === 'boolean' ? forceState : rightSidebar.classList.contains('hidden');
+      setRightPanelState(shouldOpen);
     }
 
     function openHelpModal() {
@@ -886,11 +903,15 @@
       }
     });
 
+    window.addEventListener('resize', refreshMapLayout);
+
     document.getElementById('toggleLeftBtn').addEventListener('click', function () {
       document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+      setTimeout(refreshMapLayout, 320);
     });
     document.getElementById('closeLeftBtn').addEventListener('click', function () {
       document.getElementById('leftSidebar').classList.add('-translate-x-full');
+      setTimeout(refreshMapLayout, 320);
     });
 
     window.addEventListener('load', function () {
@@ -899,6 +920,7 @@
       }
       bindLayerCheckboxes();
       populateEdificiosList('');
+      refreshMapLayout();
     });
   </script>
 
