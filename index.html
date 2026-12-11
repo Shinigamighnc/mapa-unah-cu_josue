@@ -93,8 +93,8 @@
       <button id="toggleLeftBtn" type="button" class="p-1.5 rounded-lg hover:bg-unahLightBlue transition md:hidden" title="Mostrar/Ocultar Capas">
         <i data-lucide="layers" class="w-5 h-5 text-unahGold"></i>
       </button>
-      <div class="bg-unahGold text-unahBlue p-1.5 rounded-lg font-bold flex items-center justify-center shadow">
-        <i data-lucide="globe-2" class="w-5 h-5"></i>
+      <div class="h-9 w-9 rounded-lg overflow-hidden bg-white flex items-center justify-center shadow shrink-0 border border-unahGold/60">
+        <img src="imagenes_unah/logos_facultad/UNAH.jpg" alt="Logo UNAH" class="h-full w-full object-contain" />
       </div>
       <div>
         <h1 class="font-bold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-2">
@@ -423,7 +423,7 @@
 
       function addLogoName(name) {
         if (!name) return;
-        ['png', 'jpeg', 'jpg', 'jfif', 'webp'].forEach(function (ext) {
+        ['png', 'jpg', 'jpeg', 'jfif', 'webp'].forEach(function (ext) {
           var url = 'imagenes_unah/logos_facultad/' + encodeURIComponent(name + '.' + ext);
           if (candidates.indexOf(url) === -1) candidates.push(url);
         });
@@ -441,7 +441,7 @@
         }
       }
 
-      addLogoName('unah');
+      addLogoName('UNAH');
 
       var idx = 0;
       imgEl.onload = function () {
