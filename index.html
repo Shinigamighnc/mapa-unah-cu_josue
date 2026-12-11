@@ -75,22 +75,15 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    /* Integrar controles nativos de qgis2web dentro del panel de herramientas */
-    #nativeControlsHost .leaflet-control-measure,
-    #nativeControlsHost .leaflet-control-search,
+    /* Integrar árbol de capas de qgis2web dentro del panel izquierdo */
     #nativeControlsHost .leaflet-control-layers {
       position: relative !important;
       float: none !important;
-      margin: 0 0 8px 0 !important;
+      margin: 0 !important;
       box-shadow: none !important;
       border: 1px solid #e2e8f0 !important;
       border-radius: 10px !important;
       background: #ffffff !important;
-    }
-    #nativeControlsHost .leaflet-control-search .search-input {
-      height: 30px;
-      font-size: 12px;
-      border-radius: 6px;
     }
   </style>
 </head>
@@ -114,7 +107,7 @@
       </div>
     </div>
 
-    <!-- Buscador Central conectado al control de búsqueda de Leaflet/QGIS -->
+    <!-- Buscador Central -->
     <div class="relative flex-1 max-w-md mx-3">
       <div class="relative flex items-center">
         <i data-lucide="search" class="w-4 h-4 text-slate-300 absolute left-3 pointer-events-none"></i>
@@ -154,12 +147,12 @@
   <!-- CONTENEDOR PRINCIPAL DE TRABAJO -->
   <div class="flex-1 flex relative overflow-hidden">
 
-    <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS, CONTROLES QGIS Y LISTADO -->
+    <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS, LEYENDA QGIS Y LISTADO -->
     <aside id="leftSidebar" class="w-72 sm:w-80 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0 transition-transform duration-300 absolute md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
       <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2 font-semibold text-xs uppercase tracking-wider text-unahBlue">
           <i data-lucide="layers" class="w-4 h-4 text-unahGoldDark"></i>
-          Gestor de Capas y Herramientas
+          Gestor de Capas y Leyenda
         </div>
         <button id="closeLeftBtn" type="button" class="md:hidden p-1 text-slate-500 hover:text-slate-800 rounded">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -216,12 +209,12 @@
         </label>
       </div>
 
-      <!-- Controles nativos de QGIS2Web (Medida, Búsqueda, Árbol de Capas) -->
+      <!-- Árbol de Capas / Leyenda QGIS2Web -->
       <div class="p-3 border-b border-slate-200 bg-slate-50/60">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-unahBlue"></i>
-            Controles QGIS2Web
+            Leyenda QGIS2Web
           </span>
         </div>
         <div id="nativeControlsHost" class="text-xs"></div>
@@ -278,7 +271,7 @@
 
       <div id="rightPanelBody" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text bg-slate-50/50">
         <div class="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 leading-relaxed shadow-2xs">
-          Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica, o usa el buscador y la herramienta de medición en el panel izquierdo.
+          Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica, o usa el buscador y la herramienta de medición en la barra superior.
         </div>
       </div>
     </aside>
@@ -297,8 +290,8 @@
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-800">Capas:</strong> Activa o desactiva <em>Edificios Principales</em>, <em>Edificios Secundarios</em>, <em>Limites_CU</em>, <em>Calles</em> y <em>OSM Standard</em> desde el panel izquierdo o desde el árbol de capas.</p>
-        <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o los controles nativos de búsqueda y regla de medición en el panel izquierdo.</p>
+        <p><strong class="text-slate-800">Capas:</strong> Activa o desactiva <em>Edificios Principales</em>, <em>Edificios Secundarios</em>, <em>Limites_CU</em>, <em>Calles</em> y <em>OSM Standard</em> desde el panel izquierdo o desde la leyenda.</p>
+        <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o el botón <strong>Medir</strong> en la barra superior.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha únicamente en el panel derecho.</p>
       </div>
       <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
@@ -675,33 +668,16 @@
     lay.addTo(map);
     setBounds();
 
-    var searchControl = new L.Control.Search({
-      layer: layer_EdificiosPrincipales_4,
-      initial: false,
-      hideMarkerOnCollapse: true,
-      propertyName: 'id_edifici'
-    });
-    map.addControl(searchControl);
-
-    if (typeof url === 'undefined') {
-      document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
-    } else {
-      document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
-    }
-
     resetLabels([layer_EdificiosPrincipales_4]);
     map.on("zoomend", function () { resetLabels([layer_EdificiosPrincipales_4]); });
     map.on("layeradd", function () { resetLabels([layer_EdificiosPrincipales_4]); });
     map.on("layerremove", function () { resetLabels([layer_EdificiosPrincipales_4]); });
 
+    /* Mover únicamente el árbol de capas/leyenda al panel izquierdo */
     function mountControlsInSidebar() {
       var host = document.getElementById('nativeControlsHost');
       if (!host) return;
-      var measureEl = document.querySelector('.leaflet-control-measure');
-      var searchEl = document.querySelector('.leaflet-control-search');
       var layersEl = document.querySelector('.leaflet-control-layers');
-      if (measureEl) host.appendChild(measureEl);
-      if (searchEl) host.appendChild(searchEl);
       if (layersEl) host.appendChild(layersEl);
     }
 
@@ -810,11 +786,6 @@
         populateEdificiosList(val);
         if (clearSearchBtn) {
           clearSearchBtn.classList.toggle('hidden', !val.trim());
-        }
-        var nativeInput = document.querySelector('.leaflet-control-search .search-input');
-        if (nativeInput) {
-          nativeInput.value = val;
-          nativeInput.dispatchEvent(new Event('keyup'));
         }
         if (searchResults) {
           var q = val.toLowerCase().trim();
