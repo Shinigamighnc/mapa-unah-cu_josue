@@ -1,674 +1,964 @@
 <!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="css/leaflet.css">
-        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
-        <link rel="stylesheet" href="css/qgis2web.css">
-        <link rel="stylesheet" href="css/fontawesome-all.min.css">
-        <link rel="stylesheet" href="css/leaflet-search.css">
-        <link rel="stylesheet" href="css/leaflet.photon.css">
-        <link rel="stylesheet" href="css/leaflet-measure.css">
-        <link rel="stylesheet" href="./custom_code/custom.css">
-        <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Atlas de uso de los edificios - Geoportal Campus UNAH</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Estilos QGIS2Web / Leaflet -->
+  <link rel="stylesheet" href="css/leaflet.css" />
+  <link rel="stylesheet" href="css/L.Control.Layers.Tree.css" />
+  <link rel="stylesheet" href="css/qgis2web.css" />
+  <link rel="stylesheet" href="css/fontawesome-all.min.css" />
+  <link rel="stylesheet" href="css/leaflet-search.css" />
+  <link rel="stylesheet" href="css/leaflet.photon.css" />
+  <link rel="stylesheet" href="css/leaflet-measure.css" />
+  <link rel="stylesheet" href="./custom_code/custom.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            unahBlue: '#002855',
+            unahLightBlue: '#004B87',
+            unahGold: '#F2A900',
+            unahGoldDark: '#D49000',
+          }
         }
-        #map {
-            width: 100vw;
-            height: 100vh;
-        }
-        </style>
-        <title>Atlas de uso de los edificios</title>
-    </head>
-    <body>
-        <div id="map">
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Integrar controles nativos de qgis2web dentro del panel de herramientas */
+    #nativeControlsHost .leaflet-control-measure,
+    #nativeControlsHost .leaflet-control-search,
+    #nativeControlsHost .leaflet-control-layers {
+      position: relative !important;
+      float: none !important;
+      margin: 0 0 8px 0 !important;
+      box-shadow: none !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 10px !important;
+      background: #ffffff !important;
+    }
+    #nativeControlsHost .leaflet-control-search .search-input {
+      height: 30px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      padding: 2px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex flex-col h-screen select-none">
+
+  <!-- 1. BARRA SUPERIOR (HEADER) -->
+  <header class="bg-unahBlue text-white h-14 px-4 flex items-center justify-between shadow-md z-30 shrink-0 border-b-2 border-unahGold">
+    <div class="flex items-center gap-3">
+      <button id="toggleLeftBtn" class="p-1.5 rounded-lg hover:bg-unahLightBlue transition md:hidden" title="Mostrar/Ocultar Capas">
+        <i data-lucide="layers" class="w-5 h-5 text-unahGold"></i>
+      </button>
+      <div class="bg-unahGold text-unahBlue p-1.5 rounded-lg font-bold flex items-center justify-center shadow">
+        <i data-lucide="globe-2" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-2">
+          GEOPORTAL CAMPUS UNAH
+          <span class="hidden sm:inline-block text-[10px] uppercase tracking-wider bg-unahLightBlue text-unahGold px-2 py-0.5 rounded-full border border-unahGold/30">Atlas Edificios</span>
+        </h1>
+        <p class="text-[11px] text-slate-300 hidden sm:block">Atlas de uso de los edificios • Ciudad Universitaria</p>
+      </div>
+    </div>
+
+    <!-- Buscador Central conectado al control de búsqueda de Leaflet/QGIS -->
+    <div class="relative flex-1 max-w-md mx-3">
+      <div class="relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-slate-300 absolute left-3 pointer-events-none"></i>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Buscar edificio (id_edifici, nombre, facultad)..."
+          class="w-full bg-unahLightBlue/80 text-white placeholder-slate-300 text-xs sm:text-sm rounded-lg pl-9 pr-8 py-1.5 border border-white/15 focus:outline-none focus:border-unahGold focus:bg-unahLightBlue transition"
+        />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 text-slate-300 hover:text-white" title="Limpiar búsqueda">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div id="searchResults" class="hidden absolute left-0 right-0 mt-1 bg-white text-slate-800 rounded-lg shadow-xl border border-slate-200 max-h-64 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+    </div>
+
+    <!-- Botones de Herramientas Rápidas -->
+    <div class="flex items-center gap-1 sm:gap-1.5">
+      <button type="button" onclick="triggerMeasureControl()" id="btnMeasure" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Herramienta de medición">
+        <i data-lucide="ruler" class="w-4 h-4 text-unahGold"></i>
+        <span class="hidden lg:inline">Medir</span>
+      </button>
+      <button type="button" onclick="resetExtent()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Vista general del campus">
+        <i data-lucide="maximize" class="w-4 h-4 text-unahGold"></i>
+        <span class="hidden lg:inline">Campus</span>
+      </button>
+      <button type="button" onclick="toggleRightPanel()" id="btnToggleFicha" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Ficha técnica">
+        <i data-lucide="file-text" class="w-4 h-4 text-unahGold"></i>
+        <span class="hidden xl:inline">Ficha</span>
+      </button>
+      <button type="button" onclick="openHelpModal()" class="p-1.5 rounded-lg bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Guía del visor">
+        <i data-lucide="help-circle" class="w-4 h-4 text-slate-200"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE TRABAJO -->
+  <div class="flex-1 flex relative overflow-hidden">
+
+    <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS, CONTROLES QGIS Y LISTADO -->
+    <aside id="leftSidebar" class="w-72 sm:w-80 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0 transition-transform duration-300 absolute md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
+      <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2 font-semibold text-xs uppercase tracking-wider text-unahBlue">
+          <i data-lucide="layers" class="w-4 h-4 text-unahGoldDark"></i>
+          Gestor de Capas y Herramientas
         </div>
-        <script src="js/qgis2web_expressions.js"></script>
-        <script src="js/leaflet.js"></script>
-        <script src="js/L.Control.Layers.Tree.min.js"></script>
-        <script src="js/multi-style-layer.js"></script>
-        <script src="js/leaflet.rotatedMarker.js"></script>
-        <script src="js/leaflet.pattern.js"></script>
-        <script src="js/leaflet-hash.js"></script>
-        <script src="js/Autolinker.min.js"></script>
-        <script src="js/rbush.min.js"></script>
-        <script src="js/labelgun.min.js"></script>
-        <script src="js/labels.js"></script>
-        <script src="js/leaflet.photon.js"></script>
-        <script src="js/leaflet-measure.js"></script>
-        <script src="js/leaflet-search.js"></script>
-        <script src="data/calles_1.js"></script>
-        <script src="data/Limites_CU_2.js"></script>
-        <script src="data/EdificiosSecundarios_3.js"></script>
-        <script src="data/EdificiosPrincipales_4.js"></script>
-        <script>
-        var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[14.080518891564987,-87.1738557712601],[14.09143799908082,-87.15758693803022]]);
-        var hash = new L.Hash(map);
-        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
-        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
-        // remove popup's row if "visible-with-data"
-        function removeEmptyRowsFromPopupContent(content, feature) {
-         var tempDiv = document.createElement('div');
-         tempDiv.innerHTML = content;
-         var rows = tempDiv.querySelectorAll('tr');
-         for (var i = 0; i < rows.length; i++) {
-             var td = rows[i].querySelector('td.visible-with-data');
-             var key = td ? td.id : '';
-             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
-                 rows[i].parentNode.removeChild(rows[i]);
-             }
-         }
-         return tempDiv.innerHTML;
+        <button id="closeLeftBtn" type="button" class="md:hidden p-1 text-slate-500 hover:text-slate-800 rounded">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Capas del proyecto QGIS -->
+      <div class="p-3 border-b border-slate-200 space-y-2">
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Capas del Mapa</p>
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-blue-50/70 border border-blue-200 cursor-pointer text-xs">
+          <span class="flex items-center gap-2 font-semibold text-slate-800">
+            <input type="checkbox" id="chk_Principales" checked class="w-4 h-4 rounded accent-unahBlue" />
+            <i data-lucide="building-2" class="w-4 h-4 text-unahBlue"></i>
+            Edificios Principales
+          </span>
+          <span class="text-[10px] font-mono text-slate-500">4</span>
+        </label>
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+          <span class="flex items-center gap-2 font-semibold text-slate-800">
+            <input type="checkbox" id="chk_Secundarios" checked class="w-4 h-4 rounded accent-unahBlue" />
+            <i data-lucide="building" class="w-4 h-4 text-orange-600"></i>
+            Edificios Secundarios
+          </span>
+          <span class="text-[10px] font-mono text-slate-500">3</span>
+        </label>
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+          <span class="flex items-center gap-2 font-semibold text-slate-800">
+            <input type="checkbox" id="chk_Limites" checked class="w-4 h-4 rounded accent-unahBlue" />
+            <i data-lucide="scan" class="w-4 h-4 text-purple-700"></i>
+            Limites_CU
+          </span>
+          <span class="text-[10px] font-mono text-slate-500">2</span>
+        </label>
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+          <span class="flex items-center gap-2 font-semibold text-slate-800">
+            <input type="checkbox" id="chk_Calles" checked class="w-4 h-4 rounded accent-unahBlue" />
+            <i data-lucide="route" class="w-4 h-4 text-red-600"></i>
+            Calles
+          </span>
+          <span class="text-[10px] font-mono text-slate-500">1</span>
+        </label>
+
+        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+          <span class="flex items-center gap-2 font-semibold text-slate-800">
+            <input type="checkbox" id="chk_OSM" checked class="w-4 h-4 rounded accent-unahBlue" />
+            <i data-lucide="map" class="w-4 h-4 text-emerald-700"></i>
+            OSM Standard
+          </span>
+          <span class="text-[10px] font-mono text-slate-500">0</span>
+        </label>
+      </div>
+
+      <!-- Controles nativos de QGIS2Web (Medida, Búsqueda, Árbol de Capas) -->
+      <div class="p-3 border-b border-slate-200 bg-slate-50/60">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-unahBlue"></i>
+            Controles QGIS2Web
+          </span>
+        </div>
+        <div id="nativeControlsHost" class="text-xs"></div>
+      </div>
+
+      <!-- Lista rápida de Edificios Principales -->
+      <div class="p-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">Edificios Principales</span>
+        <span id="edifCountBadge" class="text-[11px] font-semibold text-unahBlue bg-blue-100 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div class="flex-1 overflow-y-auto p-2 space-y-1.5" id="edificiosList"></div>
+    </aside>
+
+    <!-- 3. ÁREA CENTRAL: MAPA INTERACTIVO -->
+    <main class="flex-1 relative bg-slate-200 h-full">
+      <div id="map"></div>
+
+      <!-- Controles flotantes de zoom -->
+      <div class="absolute top-3 left-3 z-10 flex flex-col bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+        <button type="button" onclick="map.zoomIn()" class="p-2.5 hover:bg-slate-100 text-slate-700 border-b border-slate-100 transition" title="Acercar">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="map.zoomOut()" class="p-2.5 hover:bg-slate-100 text-slate-700 border-b border-slate-100 transition" title="Alejar">
+          <i data-lucide="minus" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="resetExtent()" class="p-2.5 hover:bg-slate-100 text-slate-700 transition" title="Ajustar al campus">
+          <i data-lucide="home" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Etiqueta inferior izquierda -->
+      <div class="hidden sm:flex items-center gap-2 absolute bottom-6 left-3 z-10 bg-white/95 backdrop-blur px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold text-unahBlue">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-unahGoldDark"></i>
+        <span>Atlas de uso de los edificios • UNAH</span>
+      </div>
+
+      <!-- Coordenadas en tiempo real -->
+      <div class="absolute bottom-1 right-3 z-10 bg-slate-900/80 text-white px-2.5 py-1 rounded text-[10px] font-mono backdrop-blur-sm pointer-events-none">
+        WGS 84 | <span id="cursorCoords">Lat: 14.08450, Lon: -87.16350</span>
+      </div>
+    </main>
+
+    <!-- 4. PANEL LATERAL DERECHO: FICHA TÉCNICA SELECCIONADA -->
+    <aside id="rightSidebar" class="w-full md:w-[360px] max-w-full bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden z-20 shrink-0 shadow-xl md:shadow-none transition-transform duration-300">
+      <div class="bg-gradient-to-br from-unahBlue via-unahBlue to-unahLightBlue text-white p-4 shrink-0 border-b border-unahGold/40 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clipboard-list" class="w-4 h-4 text-unahGold"></i>
+          <h2 class="font-bold text-sm tracking-wide">Ficha del Elemento</h2>
+        </div>
+        <button type="button" onclick="toggleRightPanel()" class="p-1 rounded-lg hover:bg-white/15 text-slate-200 hover:text-white transition" title="Ocultar panel">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="rightPanelBody" class="flex-1 overflow-y-auto p-4 space-y-3 select-text">
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-slate-700 leading-relaxed">
+          Haz clic en cualquier edificio o elemento del mapa para ver aquí su ficha técnica, o usa el buscador y la herramienta de medición en el panel izquierdo.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL DE AYUDA -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-unahBlue text-white p-4 flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="help-circle" class="w-4 h-4 text-unahGold"></i>
+          Guía Rápida del Geoportal
+        </h3>
+        <button type="button" onclick="closeHelpModal()" class="text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
+        <p><strong class="text-slate-800">Capas:</strong> Activa o desactiva <em>Edificios Principales</em>, <em>Edificios Secundarios</em>, <em>Limites_CU</em>, <em>Calles</em> y <em>OSM Standard</em> desde el panel izquierdo o desde el árbol de capas.</p>
+        <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o los controles nativos de búsqueda y regla de medición en el panel izquierdo.</p>
+        <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha en el panel derecho y en su *popup* de Leaflet.</p>
+      </div>
+      <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeHelpModal()" class="bg-unahBlue text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-unahLightBlue">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts QGIS2Web y Capas -->
+  <script src="js/qgis2web_expressions.js"></script>
+  <script src="js/leaflet.js"></script>
+  <script src="js/L.Control.Layers.Tree.min.js"></script>
+  <script src="js/multi-style-layer.js"></script>
+  <script src="js/leaflet.rotatedMarker.js"></script>
+  <script src="js/leaflet.pattern.js"></script>
+  <script src="js/leaflet-hash.js"></script>
+  <script src="js/Autolinker.min.js"></script>
+  <script src="js/rbush.min.js"></script>
+  <script src="js/labelgun.min.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/leaflet.photon.js"></script>
+  <script src="js/leaflet-measure.js"></script>
+  <script src="js/leaflet-search.js"></script>
+  <script src="data/calles_1.js"></script>
+  <script src="data/Limites_CU_2.js"></script>
+  <script src="data/EdificiosSecundarios_3.js"></script>
+  <script src="data/EdificiosPrincipales_4.js"></script>
+
+  <script>
+    const INITIAL_BOUNDS = [[14.080518891564987, -87.1738557712601], [14.09143799908082, -87.15758693803022]];
+
+    var map = L.map('map', {
+      zoomControl: false, maxZoom: 28, minZoom: 1
+    }).fitBounds(INITIAL_BOUNDS);
+
+    var hash = new L.Hash(map);
+    map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+    var autolinker = new Autolinker({ truncate: { length: 30, location: 'smart' } });
+
+    function removeEmptyRowsFromPopupContent(content, feature) {
+      var tempDiv = document.createElement('div');
+      tempDiv.innerHTML = content;
+      var rows = tempDiv.querySelectorAll('tr');
+      for (var i = 0; i < rows.length; i++) {
+        var td = rows[i].querySelector('td.visible-with-data');
+        var key = td ? td.id : '';
+        if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+          rows[i].parentNode.removeChild(rows[i]);
         }
-        // modify popup if contains media
-        function addClassToPopupIfMedia(content, popup) {
-            var tempDiv = document.createElement('div');
-            tempDiv.innerHTML = content;
-            var imgTd = tempDiv.querySelector('td img');
-            if (imgTd) {
-                var src = imgTd.getAttribute('src');
-                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
-                    popup._contentNode.classList.add('media');
-                    var img = popup._contentNode.querySelector('td img');
-                    if (img) {
-                        // If already loaded (cache), update immediately
-                        if (img.complete && img.naturalHeight > 0) {
-                            popup.update();
-                        } else {
-                            img.addEventListener('load', function() {
-                                popup.update();
-                            });
-                            img.addEventListener('error', function() {
-                                popup.update();
-                            });
-                        }
-                    }
-                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
-                    var audio = document.createElement('audio');
-                    audio.controls = true;
-                    audio.src = src;
-                    imgTd.parentNode.replaceChild(audio, imgTd);
-                    popup._contentNode.classList.add('media');
-                    setTimeout(function() {
-                        popup.setContent(tempDiv.innerHTML);
-                        popup.update();
-                    }, 10);
-                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
-                    var video = document.createElement('video');
-                    video.controls = true;
-                    video.src = src;
-                    video.style.width = "400px";
-                    video.style.height = "300px";
-                    video.style.maxHeight = "60vh";
-                    video.style.maxWidth = "60vw";
-                    imgTd.parentNode.replaceChild(video, imgTd);
-                    popup._contentNode.classList.add('media');
-                    // Aggiorna il popup quando il video carica i metadati
-                    video.addEventListener('loadedmetadata', function() {
-                        popup.update();
-                    });
-                    setTimeout(function() {
-                        popup.setContent(tempDiv.innerHTML);
-                        popup.update();
-                    }, 10);
-                } else {
-                    popup._contentNode.classList.remove('media');
-                }
+      }
+      return tempDiv.innerHTML;
+    }
+
+    function addClassToPopupIfMedia(content, popup) {
+      var tempDiv = document.createElement('div');
+      tempDiv.innerHTML = content;
+      var imgTd = tempDiv.querySelector('td img');
+      if (imgTd) {
+        var src = imgTd.getAttribute('src');
+        if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+          popup._contentNode.classList.add('media');
+          var img = popup._contentNode.querySelector('td img');
+          if (img) {
+            if (img.complete && img.naturalHeight > 0) {
+              popup.update();
             } else {
-                popup._contentNode.classList.remove('media');
+              img.addEventListener('load', function () { popup.update(); });
+              img.addEventListener('error', function () { popup.update(); });
             }
-        }
-        var title = new L.Control({'position':'bottomleft'});
-        title.onAdd = function (map) {
-            this._div = L.DomUtil.create('div', 'info');
-            this.update();
-            return this._div;
-        };
-        title.update = function () {
-            this._div.innerHTML = '<h2>Atlas de uso de los edificios</h2>';
-        };
-        title.addTo(map);
-        var zoomControl = L.control.zoom({
-            position: 'topleft'
-        }).addTo(map);
-        var measureControl = new L.Control.Measure({
-            position: 'topleft',
-            primaryLengthUnit: 'meters',
-            secondaryLengthUnit: 'kilometers',
-            primaryAreaUnit: 'sqmeters',
-            secondaryAreaUnit: 'hectares'
-        });
-        measureControl.addTo(map);
-        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
-        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
-        var bounds_group = new L.featureGroup([]);
-        function setBounds() {
-        }
-        map.createPane('pane_OSMStandard_0');
-        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
-        var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            pane: 'pane_OSMStandard_0',
-            opacity: 1.0,
-            attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
-            minZoom: 1,
-            maxZoom: 28,
-            minNativeZoom: 0,
-            maxNativeZoom: 19
-        });
-        layer_OSMStandard_0;
-        map.addLayer(layer_OSMStandard_0);
-        function pop_calles_1(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
-
-        function style_calles_1_0() {
-            return {
-                pane: 'pane_calles_1',
-                interactive: true,
-            }
-        }
-        function style_calles_1_1() {
-            return {
-                pane: 'pane_calles_1',
-                opacity: 1,
-                color: 'rgba(255,0,4,0.709)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 3.0, 
-                fillOpacity: 0,
-                interactive: true,
-            }
-        }
-        map.createPane('pane_calles_1');
-        map.getPane('pane_calles_1').style.zIndex = 401;
-        map.getPane('pane_calles_1').style['mix-blend-mode'] = 'normal';
-        var layer_calles_1 = new L.geoJson.multiStyle(json_calles_1, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_calles_1',
-            layerName: 'layer_calles_1',
-            pane: 'pane_calles_1',
-            onEachFeature: pop_calles_1,
-            styles: [style_calles_1_0,style_calles_1_1,]
-        });
-        bounds_group.addLayer(layer_calles_1);
-        map.addLayer(layer_calles_1);
-        function pop_Limites_CU_2(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
-
-        function style_Limites_CU_2_0() {
-            return {
-                pane: 'pane_Limites_CU_2',
-                opacity: 1,
-                color: 'rgba(120,18,236,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 4.0,
-                fillOpacity: 0,
-                interactive: true,
-            }
-        }
-        map.createPane('pane_Limites_CU_2');
-        map.getPane('pane_Limites_CU_2').style.zIndex = 402;
-        map.getPane('pane_Limites_CU_2').style['mix-blend-mode'] = 'normal';
-        var layer_Limites_CU_2 = new L.geoJson(json_Limites_CU_2, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_Limites_CU_2',
-            layerName: 'layer_Limites_CU_2',
-            pane: 'pane_Limites_CU_2',
-            onEachFeature: pop_Limites_CU_2,
-            style: style_Limites_CU_2_0,
-        });
-        bounds_group.addLayer(layer_Limites_CU_2);
-        map.addLayer(layer_Limites_CU_2);
-        function formatProp(val, decimals) {
-            if (val === null || val === undefined || String(val).trim() === '' || String(val).toUpperCase() === 'NULL' || String(val).toLowerCase() === 'undefined') {
-                return '';
-            }
-            if (typeof decimals === 'number' && !isNaN(parseFloat(val))) {
-                return Number(parseFloat(val).toFixed(decimals));
-            }
-            return autolinker.link(String(val).replace(/'/g, '\'').toLocaleString());
-        }
-
-        function pop_EdificiosSecundarios_3(feature, layer) {
-            var p = feature.properties || {};
-            var fid = formatProp(p['fid'] !== undefined ? p['fid'] : p['id']);
-            var faculDep = formatProp(p['facul/dep'] !== undefined ? p['facul/dep'] : p['facultad']);
-            var nombreOf = formatProp(p['nombre_of']);
-            var tipoUso = formatProp(p['tipo_uso']);
-            var subUso = formatProp(p['sub_uso']);
-            var areaM2 = formatProp(p['area_m2'], 2);
-            var pisos = formatProp(p['pisos']);
-            var perimetM = formatProp(p['perimet_m'], 2);
-            var estado = formatProp(p['estado']);
-            var zonaCampu = formatProp(p['zona_campu']);
-            var accesible = formatProp(p['accesible']);
-
-            var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
-                '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
-                    '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' +
-                        fid +
-                    '</span>' +
-                    '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' +
-                        faculDep +
-                    '</span>' +
-                '</div>' +
-                '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
-                    '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2;">' +
-                        nombreOf +
-                    '</div>' +
-                    '<div style="font-size: 10px; color: #64748b;">' +
-                        faculDep +
-                    '</div>' +
-                '</div>' +
-                '<div style="padding: 6px 10px; background: #f8fafc;">' +
-                    '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">' +
-                        'FICHA TÉCNICA · ' + fid +
-                    '</div>' +
-                    '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.3;">' +
-                        '<div><strong>Uso:</strong> ' + tipoUso + ' · <strong>Sub-uso:</strong> ' + subUso + '</div>' +
-                    '</div>' +
-                    '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
-                        '<tr>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
-                            '</td>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Pisos</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
-                            '</td>' +
-                        '</tr>' +
-                        '<tr>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Perímetro</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (perimetM !== '' ? perimetM + ' m' : '') + '</div>' +
-                            '</td>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Estado</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + estado + '</div>' +
-                            '</td>' +
-                        '</tr>' +
-                    '</table>' +
-                    '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 6px; text-align: center; font-size: 9px; color: #475569;">' +
-                        '<strong>ZONA:</strong> ' + zonaCampu + ' · <strong>ACCESIBLE:</strong> ' + accesible +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
-
-        function style_EdificiosSecundarios_3_0() {
-            return {
-                pane: 'pane_EdificiosSecundarios_3',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.94)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(206,49,7,0.94)',
-                interactive: true,
-            }
-        }
-        map.createPane('pane_EdificiosSecundarios_3');
-        map.getPane('pane_EdificiosSecundarios_3').style.zIndex = 403;
-        map.getPane('pane_EdificiosSecundarios_3').style['mix-blend-mode'] = 'normal';
-        var layer_EdificiosSecundarios_3 = new L.geoJson(json_EdificiosSecundarios_3, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_EdificiosSecundarios_3',
-            layerName: 'layer_EdificiosSecundarios_3',
-            pane: 'pane_EdificiosSecundarios_3',
-            onEachFeature: pop_EdificiosSecundarios_3,
-            style: style_EdificiosSecundarios_3_0,
-        });
-        bounds_group.addLayer(layer_EdificiosSecundarios_3);
-        map.addLayer(layer_EdificiosSecundarios_3);
-        function pop_EdificiosPrincipales_4(feature, layer) {
-            var p = feature.properties || {};
-            var idEdif = formatProp(p['id_edifici']);
-            var nombreOf = formatProp(p['nombre_of']);
-            var facultad = formatProp(p['facultad']);
-            var zonaCampu = formatProp(p['zona_campu']);
-            var tipoUso = formatProp(p['tipo_uso']);
-            var subUso = formatProp(p['sub_uso']);
-            var areaM2 = formatProp(p['area_m2'], 1);
-            var pisos = formatProp(p['pisos']);
-            var totalAula = formatProp(p['total_aula']);
-            var totalBan = formatProp(p['total_bañ']);
-            var anioConst = formatProp(p['anio_const']);
-            var coordX = formatProp(p['x'], 2);
-            var coordY = formatProp(p['y'], 2);
-
-            var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
-                '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
-                    '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' +
-                        idEdif +
-                    '</span>' +
-                    '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' +
-                        facultad +
-                    '</span>' +
-                '</div>' +
-                '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
-                    '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2; text-transform: uppercase;">' +
-                        nombreOf +
-                    '</div>' +
-                    '<div style="font-size: 10px; color: #64748b;">' +
-                        facultad +
-                    '</div>' +
-                '</div>' +
-                '<div style="padding: 6px 10px; background: #f8fafc;">' +
-                    '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">' +
-                        'FICHA TÉCNICA · EDIFICIO ' + idEdif +
-                    '</div>' +
-                    '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.35;">' +
-                        '<div><strong>Ubicación:</strong> ' + zonaCampu + ' · <strong>Uso:</strong> ' + tipoUso + '</div>' +
-                        '<div><strong>Sub-uso:</strong> ' + subUso + '</div>' +
-                    '</div>' +
-                    '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
-                        '<tr>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área construida</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
-                            '</td>' +
-                            '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
-                            '</td>' +
-                        '</tr>' +
-                    '</table>' +
-                    '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
-                        '<tr>' +
-                            '<td style="width: 30%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Aulas</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalAula + '</div>' +
-                            '</td>' +
-                            '<td style="width: 28%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Baños</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalBan + '</div>' +
-                            '</td>' +
-                            '<td style="width: 42%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
-                                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Año de construcción</div>' +
-                                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + anioConst + '</div>' +
-                            '</td>' +
-                        '</tr>' +
-                    '</table>' +
-                    '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; text-align: center; font-size: 9px; color: #475569;">' +
-                        '<strong>COORDENADAS UTM:</strong> X: ' + coordX + ', Y: ' + coordY +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) {
-                addClassToPopupIfMedia(content, e.popup);
-            });
-            layer.bindPopup(content, { maxHeight: 420, maxWidth: 360 });
-        }
-
-        function style_EdificiosPrincipales_4_0(feature) {
-            switch(String(feature.properties['facultad'])) {
-                case 'Ciencias':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,4,0,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ciencias Economicas':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(193,178,0,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ciencias Espaciales':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(0,184,218,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ciencias Juridicas':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(8,0,94,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ciencias Medicas':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(50,244,200,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ciencias Sociales':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(162,220,112,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Humanidades y Artes':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(132,11,121,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Ingenieria':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(6,78,19,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Odontologia':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(240,225,141,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'VOAE':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,132,0,0.908)',
-                interactive: true,
-            }
-                    break;
-                case 'Servicios Univeristarios':
-                    return {
-                pane: 'pane_EdificiosPrincipales_4',
-                opacity: 1,
-                color: 'rgba(35,35,35,0.908)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,255,255,0.908)',
-                interactive: true,
-            }
-                    break;
-            }
-        }
-        map.createPane('pane_EdificiosPrincipales_4');
-        map.getPane('pane_EdificiosPrincipales_4').style.zIndex = 404;
-        map.getPane('pane_EdificiosPrincipales_4').style['mix-blend-mode'] = 'normal';
-        var layer_EdificiosPrincipales_4 = new L.geoJson(json_EdificiosPrincipales_4, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_EdificiosPrincipales_4',
-            layerName: 'layer_EdificiosPrincipales_4',
-            pane: 'pane_EdificiosPrincipales_4',
-            onEachFeature: pop_EdificiosPrincipales_4,
-            style: style_EdificiosPrincipales_4_0,
-        });
-        bounds_group.addLayer(layer_EdificiosPrincipales_4);
-        map.addLayer(layer_EdificiosPrincipales_4);
-        var overlaysTree = [
-            {label: 'Edificios Principales<br /><table><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ciencias0.png" /></td><td>Ciencias</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEconomicas1.png" /></td><td>Ciencias Economicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEspaciales2.png" /></td><td>Ciencias Espaciales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasJuridicas3.png" /></td><td>Ciencias Juridicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasMedicas4.png" /></td><td>Ciencias Medicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasSociales5.png" /></td><td>Ciencias Sociales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_HumanidadesyArtes6.png" /></td><td>Humanidades y Artes</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ingenieria7.png" /></td><td>Ingenieria</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Odontologia8.png" /></td><td>Odontologia</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_VOAE9.png" /></td><td>VOAE</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_ServiciosUniveristarios10.png" /></td><td>Servicios Univeristarios</td></tr></table>', layer: layer_EdificiosPrincipales_4},
-            {label: '<img src="legend/EdificiosSecundarios_3.png" /> Edificios Secundarios', layer: layer_EdificiosSecundarios_3},
-            {label: '<img src="legend/Limites_CU_2.png" /> Limites_CU', layer: layer_Limites_CU_2},
-            {label: '<img src="legend/calles_1.png" /> calles', layer: layer_calles_1},
-            {label: "OSM Standard", layer: layer_OSMStandard_0, radioGroup: 'bm' },]
-        var lay = L.control.layers.tree(null, overlaysTree,{
-            //namedToggle: true,
-            //selectorBack: false,
-            //closedSymbol: '&#8862; &#x1f5c0;',
-            //openedSymbol: '&#8863; &#x1f5c1;',
-            //collapseAll: 'Collapse all',
-            //expandAll: 'Expand all',
-            collapsed: true,
-        });
-        lay.addTo(map);
-        setBounds();
-        map.addControl(new L.Control.Search({
-            layer: layer_EdificiosPrincipales_4,
-            initial: false,
-            hideMarkerOnCollapse: true,
-            propertyName: 'id_edifici'}));
-        if (typeof url === 'undefined') {
-            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+          }
+        } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+          var audio = document.createElement('audio');
+          audio.controls = true;
+          audio.src = src;
+          imgTd.parentNode.replaceChild(audio, imgTd);
+          popup._contentNode.classList.add('media');
+          setTimeout(function () { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+        } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+          var video = document.createElement('video');
+          video.controls = true;
+          video.src = src;
+          video.style.width = "400px";
+          video.style.height = "300px";
+          video.style.maxHeight = "60vh";
+          video.style.maxWidth = "60vw";
+          imgTd.parentNode.replaceChild(video, imgTd);
+          popup._contentNode.classList.add('media');
+          video.addEventListener('loadedmetadata', function () { popup.update(); });
+          setTimeout(function () { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
         } else {
-            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+          popup._contentNode.classList.remove('media');
         }
-        resetLabels([layer_EdificiosPrincipales_4]);
-        map.on("zoomend", function(){
-            resetLabels([layer_EdificiosPrincipales_4]);
-        });
-        map.on("layeradd", function(){
-            resetLabels([layer_EdificiosPrincipales_4]);
-        });
-        map.on("layerremove", function(){
-            resetLabels([layer_EdificiosPrincipales_4]);
-        });
-        </script>
-        <script src="./custom_code/custom.js"></script>
-    </body>
+      } else {
+        popup._contentNode.classList.remove('media');
+      }
+    }
+
+    function showFichaInRightPanel(htmlContent) {
+      var body = document.getElementById('rightPanelBody');
+      if (body) {
+        body.innerHTML = htmlContent;
+      }
+      var rightSidebar = document.getElementById('rightSidebar');
+      if (rightSidebar && rightSidebar.classList.contains('hidden')) {
+        rightSidebar.classList.remove('hidden');
+      }
+    }
+
+    var measureControl = new L.Control.Measure({
+      position: 'topleft',
+      primaryLengthUnit: 'meters',
+      secondaryLengthUnit: 'kilometers',
+      primaryAreaUnit: 'sqmeters',
+      secondaryAreaUnit: 'hectares'
+    });
+    measureControl.addTo(map);
+    document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+    document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+
+    var bounds_group = new L.featureGroup([]);
+    function setBounds() {}
+
+    map.createPane('pane_OSMStandard_0');
+    map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+    var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      pane: 'pane_OSMStandard_0',
+      opacity: 1.0,
+      attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
+      minZoom: 1,
+      maxZoom: 28,
+      minNativeZoom: 0,
+      maxNativeZoom: 19
+    });
+    map.addLayer(layer_OSMStandard_0);
+
+    function pop_calles_1(feature, layer) {
+      var popupContent = '<table><tr><td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr></table>';
+      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
+      layer.on('click', function () { showFichaInRightPanel(content); });
+      layer.bindPopup(content, { maxHeight: 400 });
+    }
+
+    function style_calles_1_0() {
+      return { pane: 'pane_calles_1', interactive: true };
+    }
+    function style_calles_1_1() {
+      return {
+        pane: 'pane_calles_1',
+        opacity: 1,
+        color: 'rgba(255,0,4,0.709)',
+        dashArray: '',
+        lineCap: 'butt',
+        lineJoin: 'miter',
+        weight: 3.0,
+        fillOpacity: 0,
+        interactive: true,
+      };
+    }
+    map.createPane('pane_calles_1');
+    map.getPane('pane_calles_1').style.zIndex = 401;
+    map.getPane('pane_calles_1').style['mix-blend-mode'] = 'normal';
+    var layer_calles_1 = new L.geoJson.multiStyle(json_calles_1, {
+      attribution: '',
+      interactive: true,
+      dataVar: 'json_calles_1',
+      layerName: 'layer_calles_1',
+      pane: 'pane_calles_1',
+      onEachFeature: pop_calles_1,
+      styles: [style_calles_1_0, style_calles_1_1]
+    });
+    bounds_group.addLayer(layer_calles_1);
+    map.addLayer(layer_calles_1);
+
+    function pop_Limites_CU_2(feature, layer) {
+      var popupContent = '<table><tr><td colspan="2">' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr></table>';
+      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
+      layer.on('click', function () { showFichaInRightPanel(content); });
+      layer.bindPopup(content, { maxHeight: 400 });
+    }
+
+    function style_Limites_CU_2_0() {
+      return {
+        pane: 'pane_Limites_CU_2',
+        opacity: 1,
+        color: 'rgba(120,18,236,1.0)',
+        dashArray: '',
+        lineCap: 'square',
+        lineJoin: 'bevel',
+        weight: 4.0,
+        fillOpacity: 0,
+        interactive: true,
+      };
+    }
+    map.createPane('pane_Limites_CU_2');
+    map.getPane('pane_Limites_CU_2').style.zIndex = 402;
+    map.getPane('pane_Limites_CU_2').style['mix-blend-mode'] = 'normal';
+    var layer_Limites_CU_2 = new L.geoJson(json_Limites_CU_2, {
+      attribution: '',
+      interactive: true,
+      dataVar: 'json_Limites_CU_2',
+      layerName: 'layer_Limites_CU_2',
+      pane: 'pane_Limites_CU_2',
+      onEachFeature: pop_Limites_CU_2,
+      style: style_Limites_CU_2_0,
+    });
+    bounds_group.addLayer(layer_Limites_CU_2);
+    map.addLayer(layer_Limites_CU_2);
+
+    function formatProp(val, decimals) {
+      if (val === null || val === undefined || String(val).trim() === '' || String(val).toUpperCase() === 'NULL' || String(val).toLowerCase() === 'undefined') {
+        return '';
+      }
+      if (typeof decimals === 'number' && !isNaN(parseFloat(val))) {
+        return Number(parseFloat(val).toFixed(decimals));
+      }
+      return autolinker.link(String(val).replace(/'/g, '\'').toLocaleString());
+    }
+
+    function pop_EdificiosSecundarios_3(feature, layer) {
+      var p = feature.properties || {};
+      var fid = formatProp(p['fid'] !== undefined ? p['fid'] : p['id']);
+      var faculDep = formatProp(p['facul/dep'] !== undefined ? p['facul/dep'] : p['facultad']);
+      var nombreOf = formatProp(p['nombre_of']);
+      var tipoUso = formatProp(p['tipo_uso']);
+      var subUso = formatProp(p['sub_uso']);
+      var areaM2 = formatProp(p['area_m2'], 2);
+      var pisos = formatProp(p['pisos']);
+      var perimetM = formatProp(p['perimet_m'], 2);
+      var estado = formatProp(p['estado']);
+      var zonaCampu = formatProp(p['zona_campu']);
+      var accesible = formatProp(p['accesible']);
+
+      var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
+          '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' + fid + '</span>' +
+          '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' + faculDep + '</span>' +
+        '</div>' +
+        '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
+          '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2;">' + nombreOf + '</div>' +
+          '<div style="font-size: 10px; color: #64748b;">' + faculDep + '</div>' +
+        '</div>' +
+        '<div style="padding: 6px 10px; background: #f8fafc;">' +
+          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">FICHA TÉCNICA · ' + fid + '</div>' +
+          '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.3;">' +
+            '<div><strong>Uso:</strong> ' + tipoUso + ' · <strong>Sub-uso:</strong> ' + subUso + '</div>' +
+          '</div>' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+            '<tr>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
+              '</td>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Pisos</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
+              '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Perímetro</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (perimetM !== '' ? perimetM + ' m' : '') + '</div>' +
+              '</td>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Estado</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + estado + '</div>' +
+              '</td>' +
+            '</tr>' +
+          '</table>' +
+          '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 6px; text-align: center; font-size: 9px; color: #475569;">' +
+            '<strong>ZONA:</strong> ' + zonaCampu + ' · <strong>ACCESIBLE:</strong> ' + accesible +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
+      layer.on('click', function () { showFichaInRightPanel(content); });
+      layer.bindPopup(content, { maxHeight: 400 });
+    }
+
+    function style_EdificiosSecundarios_3_0() {
+      return {
+        pane: 'pane_EdificiosSecundarios_3',
+        opacity: 1,
+        color: 'rgba(35,35,35,0.94)',
+        dashArray: '',
+        lineCap: 'butt',
+        lineJoin: 'miter',
+        weight: 1.0,
+        fill: true,
+        fillOpacity: 1,
+        fillColor: 'rgba(206,49,7,0.94)',
+        interactive: true,
+      };
+    }
+    map.createPane('pane_EdificiosSecundarios_3');
+    map.getPane('pane_EdificiosSecundarios_3').style.zIndex = 403;
+    map.getPane('pane_EdificiosSecundarios_3').style['mix-blend-mode'] = 'normal';
+    var layer_EdificiosSecundarios_3 = new L.geoJson(json_EdificiosSecundarios_3, {
+      attribution: '',
+      interactive: true,
+      dataVar: 'json_EdificiosSecundarios_3',
+      layerName: 'layer_EdificiosSecundarios_3',
+      pane: 'pane_EdificiosSecundarios_3',
+      onEachFeature: pop_EdificiosSecundarios_3,
+      style: style_EdificiosSecundarios_3_0,
+    });
+    bounds_group.addLayer(layer_EdificiosSecundarios_3);
+    map.addLayer(layer_EdificiosSecundarios_3);
+
+    function pop_EdificiosPrincipales_4(feature, layer) {
+      var p = feature.properties || {};
+      var idEdif = formatProp(p['id_edifici']);
+      var nombreOf = formatProp(p['nombre_of']);
+      var facultad = formatProp(p['facultad']);
+      var zonaCampu = formatProp(p['zona_campu']);
+      var tipoUso = formatProp(p['tipo_uso']);
+      var subUso = formatProp(p['sub_uso']);
+      var areaM2 = formatProp(p['area_m2'], 1);
+      var pisos = formatProp(p['pisos']);
+      var totalAula = formatProp(p['total_aula']);
+      var totalBan = formatProp(p['total_bañ']);
+      var anioConst = formatProp(p['anio_const']);
+      var coordX = formatProp(p['x'], 2);
+      var coordY = formatProp(p['y'], 2);
+
+      var popupContent = '<div style="font-family: \'Segoe UI\', Arial, sans-serif; width: 280px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #ffffff;">' +
+        '<div style="background: #0f294a; color: #ffffff; padding: 5px 10px; overflow: hidden;">' +
+          '<span style="background: #f59e0b; color: #0f294a; font-weight: bold; padding: 1px 6px; border-radius: 3px; font-size: 10px;">' + idEdif + '</span>' +
+          '<span style="background: #2563eb; color: #ffffff; padding: 1px 6px; border-radius: 8px; font-size: 9px; float: right;">' + facultad + '</span>' +
+        '</div>' +
+        '<div style="padding: 6px 10px; border-bottom: 1px solid #e2e8f0;">' +
+          '<div style="font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2; text-transform: uppercase;">' + nombreOf + '</div>' +
+          '<div style="font-size: 10px; color: #64748b;">' + facultad + '</div>' +
+        '</div>' +
+        '<div style="padding: 6px 10px; background: #f8fafc;">' +
+          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 3px; border-radius: 3px; font-size: 9px; font-weight: 700; margin-bottom: 5px;">FICHA TÉCNICA · EDIFICIO ' + idEdif + '</div>' +
+          '<div style="font-size: 10px; color: #334155; margin-bottom: 6px; line-height: 1.35;">' +
+            '<div><strong>Ubicación:</strong> ' + zonaCampu + ' · <strong>Uso:</strong> ' + tipoUso + '</div>' +
+            '<div><strong>Sub-uso:</strong> ' + subUso + '</div>' +
+          '</div>' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+            '<tr>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Área construida</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
+              '</td>' +
+              '<td style="width: 50%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + pisos + '</div>' +
+              '</td>' +
+            '</tr>' +
+          '</table>' +
+          '<table style="width: 100%; border-collapse: separate; border-spacing: 4px; margin-bottom: 4px;">' +
+            '<tr>' +
+              '<td style="width: 30%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Aulas</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalAula + '</div>' +
+              '</td>' +
+              '<td style="width: 28%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Baños</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + totalBan + '</div>' +
+              '</td>' +
+              '<td style="width: 42%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; text-align: center;">' +
+                '<div style="font-size: 8px; color: #64748b; text-transform: uppercase;">Año de construcción</div>' +
+                '<div style="font-size: 11px; font-weight: 700; color: #0f172a;">' + anioConst + '</div>' +
+              '</td>' +
+            '</tr>' +
+          '</table>' +
+          '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; text-align: center; font-size: 9px; color: #475569;">' +
+            '<strong>COORDENADAS UTM:</strong> X: ' + coordX + ', Y: ' + coordY +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+      var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+      layer.on('popupopen', function (e) { addClassToPopupIfMedia(content, e.popup); });
+      layer.on('click', function () { showFichaInRightPanel(content); });
+      layer.bindPopup(content, { maxHeight: 420, maxWidth: 360 });
+    }
+
+    function style_EdificiosPrincipales_4_0(feature) {
+      switch (String(feature.properties['facultad'])) {
+        case 'Ciencias':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,4,0,0.908)', interactive: true };
+        case 'Ciencias Economicas':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(193,178,0,0.908)', interactive: true };
+        case 'Ciencias Espaciales':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(0,184,218,0.908)', interactive: true };
+        case 'Ciencias Juridicas':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(8,0,94,0.908)', interactive: true };
+        case 'Ciencias Medicas':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(50,244,200,0.908)', interactive: true };
+        case 'Ciencias Sociales':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(162,220,112,0.908)', interactive: true };
+        case 'Humanidades y Artes':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(132,11,121,0.908)', interactive: true };
+        case 'Ingenieria':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(6,78,19,0.908)', interactive: true };
+        case 'Odontologia':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(240,225,141,0.908)', interactive: true };
+        case 'VOAE':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,132,0,0.908)', interactive: true };
+        case 'Servicios Univeristarios':
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,255,255,0.908)', interactive: true };
+      }
+    }
+    map.createPane('pane_EdificiosPrincipales_4');
+    map.getPane('pane_EdificiosPrincipales_4').style.zIndex = 404;
+    map.getPane('pane_EdificiosPrincipales_4').style['mix-blend-mode'] = 'normal';
+    var layer_EdificiosPrincipales_4 = new L.geoJson(json_EdificiosPrincipales_4, {
+      attribution: '',
+      interactive: true,
+      dataVar: 'json_EdificiosPrincipales_4',
+      layerName: 'layer_EdificiosPrincipales_4',
+      pane: 'pane_EdificiosPrincipales_4',
+      onEachFeature: pop_EdificiosPrincipales_4,
+      style: style_EdificiosPrincipales_4_0,
+    });
+    bounds_group.addLayer(layer_EdificiosPrincipales_4);
+    map.addLayer(layer_EdificiosPrincipales_4);
+
+    var overlaysTree = [
+      { label: 'Edificios Principales<br /><table><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ciencias0.png" /></td><td>Ciencias</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEconomicas1.png" /></td><td>Ciencias Economicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEspaciales2.png" /></td><td>Ciencias Espaciales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasJuridicas3.png" /></td><td>Ciencias Juridicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasMedicas4.png" /></td><td>Ciencias Medicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasSociales5.png" /></td><td>Ciencias Sociales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_HumanidadesyArtes6.png" /></td><td>Humanidades y Artes</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ingenieria7.png" /></td><td>Ingenieria</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Odontologia8.png" /></td><td>Odontologia</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_VOAE9.png" /></td><td>VOAE</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_ServiciosUniveristarios10.png" /></td><td>Servicios Univeristarios</td></tr></table>', layer: layer_EdificiosPrincipales_4 },
+      { label: '<img src="legend/EdificiosSecundarios_3.png" /> Edificios Secundarios', layer: layer_EdificiosSecundarios_3 },
+      { label: '<img src="legend/Limites_CU_2.png" /> Limites_CU', layer: layer_Limites_CU_2 },
+      { label: '<img src="legend/calles_1.png" /> calles', layer: layer_calles_1 },
+      { label: "OSM Standard", layer: layer_OSMStandard_0, radioGroup: 'bm' },
+    ];
+
+    var lay = L.control.layers.tree(null, overlaysTree, {
+      collapsed: false,
+    });
+    lay.addTo(map);
+    setBounds();
+
+    var searchControl = new L.Control.Search({
+      layer: layer_EdificiosPrincipales_4,
+      initial: false,
+      hideMarkerOnCollapse: true,
+      propertyName: 'id_edifici'
+    });
+    map.addControl(searchControl);
+
+    if (typeof url === 'undefined') {
+      document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+    } else {
+      document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+    }
+
+    resetLabels([layer_EdificiosPrincipales_4]);
+    map.on("zoomend", function () { resetLabels([layer_EdificiosPrincipales_4]); });
+    map.on("layeradd", function () { resetLabels([layer_EdificiosPrincipales_4]); });
+    map.on("layerremove", function () { resetLabels([layer_EdificiosPrincipales_4]); });
+
+    /* Mover controles de medida, búsqueda y capas al panel izquierdo sin perder funcionalidad */
+    function mountControlsInSidebar() {
+      var host = document.getElementById('nativeControlsHost');
+      if (!host) return;
+      var measureEl = document.querySelector('.leaflet-control-measure');
+      var searchEl = document.querySelector('.leaflet-control-search');
+      var layersEl = document.querySelector('.leaflet-control-layers');
+      if (measureEl) host.appendChild(measureEl);
+      if (searchEl) host.appendChild(searchEl);
+      if (layersEl) host.appendChild(layersEl);
+    }
+
+    /* Poblar lista rápida desde json_EdificiosPrincipales_4 */
+    function populateEdificiosList(filterText) {
+      var listEl = document.getElementById('edificiosList');
+      var countEl = document.getElementById('edifCountBadge');
+      if (!listEl || !window.json_EdificiosPrincipales_4 || !Array.isArray(json_EdificiosPrincipales_4.features)) return;
+
+      var q = (filterText || '').toLowerCase().trim();
+      var features = json_EdificiosPrincipales_4.features.filter(function (f) {
+        var p = f.properties || {};
+        if (!q) return true;
+        return String(p.id_edifici || '').toLowerCase().includes(q) ||
+               String(p.nombre_of || '').toLowerCase().includes(q) ||
+               String(p.facultad || '').toLowerCase().includes(q);
+      });
+
+      if (countEl) countEl.textContent = features.length;
+      listEl.innerHTML = '';
+
+      features.forEach(function (f) {
+        var p = f.properties || {};
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-2 rounded-lg border border-slate-100 hover:bg-blue-50 hover:border-blue-200 transition flex items-center justify-between gap-2';
+        btn.innerHTML =
+          '<div class="min-w-0">' +
+            '<div class="text-xs font-bold text-slate-800 truncate">' + (p.nombre_of || p.id_edifici || 'Edificio') + '</div>' +
+            '<div class="text-[10px] text-slate-500 truncate">' + (p.facultad || '') + '</div>' +
+          '</div>' +
+          '<span class="text-[10px] font-mono font-bold text-unahBlue bg-blue-100 px-1.5 py-0.5 rounded shrink-0">' + (p.id_edifici || '') + '</span>';
+
+        btn.onclick = function () {
+          layer_EdificiosPrincipales_4.eachLayer(function (lyr) {
+            if (lyr.feature === f) {
+              if (lyr.getBounds) {
+                map.fitBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 19 });
+              } else if (lyr.getLatLng) {
+                map.setView(lyr.getLatLng(), 18);
+              }
+              lyr.openPopup();
+              lyr.fire('click');
+            }
+          });
+          if (window.innerWidth < 768) {
+            document.getElementById('leftSidebar').classList.add('-translate-x-full');
+          }
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function bindLayerCheckboxes() {
+      var mapPairs = [
+        ['chk_Principales', layer_EdificiosPrincipales_4],
+        ['chk_Secundarios', layer_EdificiosSecundarios_3],
+        ['chk_Limites', layer_Limites_CU_2],
+        ['chk_Calles', layer_calles_1],
+        ['chk_OSM', layer_OSMStandard_0]
+      ];
+      mapPairs.forEach(function (pair) {
+        var chk = document.getElementById(pair[0]);
+        var lyr = pair[1];
+        if (chk && lyr) {
+          chk.addEventListener('change', function () {
+            if (chk.checked) {
+              map.addLayer(lyr);
+            } else {
+              map.removeLayer(lyr);
+            }
+          });
+        }
+      });
+    }
+
+    function triggerMeasureControl() {
+      var toggle = document.querySelector('.leaflet-control-measure-toggle');
+      if (toggle) toggle.click();
+    }
+
+    function resetExtent() {
+      map.fitBounds(INITIAL_BOUNDS);
+    }
+
+    function toggleRightPanel() {
+      var rightSidebar = document.getElementById('rightSidebar');
+      if (rightSidebar) {
+        rightSidebar.classList.toggle('hidden');
+      }
+    }
+
+    function openHelpModal() {
+      document.getElementById('helpModal').classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('helpModal').classList.add('hidden');
+    }
+
+    var searchInput = document.getElementById('searchInput');
+    var clearSearchBtn = document.getElementById('clearSearchBtn');
+    var searchResults = document.getElementById('searchResults');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function (e) {
+        var val = e.target.value;
+        populateEdificiosList(val);
+        if (clearSearchBtn) {
+          clearSearchBtn.classList.toggle('hidden', !val.trim());
+        }
+        var nativeInput = document.querySelector('.leaflet-control-search .search-input');
+        if (nativeInput) {
+          nativeInput.value = val;
+          nativeInput.dispatchEvent(new Event('keyup'));
+        }
+        if (searchResults) {
+          var q = val.toLowerCase().trim();
+          if (!q || !window.json_EdificiosPrincipales_4) {
+            searchResults.classList.add('hidden');
+            return;
+          }
+          var matches = json_EdificiosPrincipales_4.features.filter(function (f) {
+            var p = f.properties || {};
+            return String(p.id_edifici || '').toLowerCase().includes(q) ||
+                   String(p.nombre_of || '').toLowerCase().includes(q) ||
+                   String(p.facultad || '').toLowerCase().includes(q);
+          }).slice(0, 8);
+
+          searchResults.innerHTML = '';
+          if (!matches.length) {
+            searchResults.innerHTML = '<div class="p-2.5 text-xs text-slate-500">Sin resultados</div>';
+          } else {
+            matches.forEach(function (f) {
+              var p = f.properties || {};
+              var row = document.createElement('div');
+              row.className = 'p-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2 text-xs';
+              row.innerHTML = '<div class="min-w-0"><div class="font-bold text-slate-800 truncate">' + (p.nombre_of || p.id_edifici || '') + '</div><div class="text-[10px] text-slate-500 truncate">' + (p.facultad || '') + '</div></div><span class="text-[10px] font-mono font-bold text-unahBlue bg-blue-100 px-1.5 py-0.5 rounded">' + (p.id_edifici || '') + '</span>';
+              row.onclick = function () {
+                layer_EdificiosPrincipales_4.eachLayer(function (lyr) {
+                  if (lyr.feature === f) {
+                    if (lyr.getBounds) map.fitBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 19 });
+                    else if (lyr.getLatLng) map.setView(lyr.getLatLng(), 18);
+                    lyr.openPopup();
+                    lyr.fire('click');
+                  }
+                });
+                searchResults.classList.add('hidden');
+              };
+              searchResults.appendChild(row);
+            });
+          }
+          searchResults.classList.remove('hidden');
+        }
+      });
+    }
+
+    if (clearSearchBtn && searchInput) {
+      clearSearchBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        if (searchResults) searchResults.classList.add('hidden');
+        populateEdificiosList('');
+      });
+    }
+
+    map.on('mousemove', function (e) {
+      var el = document.getElementById('cursorCoords');
+      if (el) {
+        el.textContent = 'Lat: ' + e.latlng.lat.toFixed(5) + ', Lon: ' + e.latlng.lng.toFixed(5);
+      }
+    });
+
+    document.getElementById('toggleLeftBtn').addEventListener('click', function () {
+      document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+    });
+    document.getElementById('closeLeftBtn').addEventListener('click', function () {
+      document.getElementById('leftSidebar').classList.add('-translate-x-full');
+    });
+
+    window.addEventListener('load', function () {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+      mountControlsInSidebar();
+      bindLayerCheckboxes();
+      populateEdificiosList('');
+    });
+  </script>
+
+  <script src="./custom_code/custom.js"></script>
+</body>
 </html>
