@@ -411,6 +411,59 @@
       setRightPanelState(true);
     }
 
+    /* Logo de Facultad entre el encabezado de Ficha del Elemento y la ficha */
+    function initFacultadLogoBanner(facultad, nombreOf) {
+      var imgEl = document.getElementById('facultadLogoImg');
+      var textEl = document.getElementById('facultadLogoText');
+      if (!imgEl) return;
+
+      var facClean = String(facultad || '').trim();
+      var nomClean = String(nombreOf || '').trim().toLowerCase();
+      var candidates = [];
+
+      function addLogoName(name) {
+        if (!name) return;
+        ['png', 'jpeg', 'jpg', 'jfif', 'webp'].forEach(function (ext) {
+          var url = 'imagenes_unah/logos_facultad/' + encodeURIComponent(name + '.' + ext);
+          if (candidates.indexOf(url) === -1) candidates.push(url);
+        });
+      }
+
+      if (nomClean.indexOf('quimica') !== -1 || nomClean.indexOf('farmacia') !== -1 || nomClean.indexOf('farmcia') !== -1) {
+        addLogoName('Quimica y Farmacia');
+      }
+
+      if (facClean) {
+        addLogoName(facClean);
+        if (facClean.toLowerCase().indexOf('servicios') !== -1) {
+          addLogoName('servicios Univeristarios');
+          addLogoName('Servicios Univeristarios');
+        }
+      }
+
+      addLogoName('unah');
+
+      var idx = 0;
+      imgEl.onload = function () {
+        imgEl.classList.remove('hidden');
+        if (textEl) {
+          textEl.textContent = facClean || 'UNAH';
+        }
+      };
+      imgEl.onerror = function () {
+        idx++;
+        if (idx < candidates.length) {
+          imgEl.src = candidates[idx];
+        } else {
+          imgEl.classList.add('hidden');
+        }
+      };
+
+      if (candidates.length > 0) {
+        imgEl.src = candidates[0];
+      }
+    }
+
     /* Carrusel de Fachada y Directorio para Edificios Principales */
     var mediaSlidesState = [];
     var mediaCurrentIndex = 0;
@@ -726,6 +779,12 @@
       var coordX = formatProp(p['x'], 2);
       var coordY = formatProp(p['y'], 2);
 
+      var facultadLogoBannerHtml =
+        '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.05);">' +
+          '<img id="facultadLogoImg" alt="Logo Facultad" style="height: 44px; width: auto; max-width: 64px; object-fit: contain; display: block;" />' +
+          '<span id="facultadLogoText" style="font-size: 12px; font-weight: 700; color: #0f294a; letter-spacing: 0.2px;">' + (facultad || 'UNAH') + '</span>' +
+        '</div>';
+
       var mediaBoxHtml =
         '<div style="margin-top: 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;">' +
           '<div style="background: #0f294a; color: #ffffff; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700;">' +
@@ -744,58 +803,61 @@
           '</div>' +
         '</div>';
 
-      var panelHtml = '<div style="font-family: Inter, \'Segoe UI\', Arial, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.06);">' +
-        '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
-          '<span style="background: #f59e0b; color: #0f294a; font-weight: 700; padding: 3px 9px; border-radius: 5px; font-size: 12px;">' + idEdif + '</span>' +
-          '<span style="background: #2563eb; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;">' + facultad + '</span>' +
-        '</div>' +
-        '<div style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0;">' +
-          '<div style="font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25; text-transform: uppercase;">' + nombreOf + '</div>' +
-          '<div style="font-size: 12px; color: #64748b; margin-top: 3px;">' + facultad + '</div>' +
-        '</div>' +
-        '<div style="padding: 12px 14px; background: #f8fafc;">' +
-          '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 10px;">FICHA TÉCNICA · EDIFICIO ' + idEdif + '</div>' +
-          '<div style="font-size: 12px; color: #334155; margin-bottom: 10px; line-height: 1.5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">' +
-            '<div><strong>Ubicación:</strong> ' + zonaCampu + ' · <strong>Uso:</strong> ' + tipoUso + '</div>' +
-            '<div style="margin-top: 3px;"><strong>Sub-uso:</strong> ' + subUso + '</div>' +
+      var panelHtml =
+        facultadLogoBannerHtml +
+        '<div style="font-family: Inter, \'Segoe UI\', Arial, sans-serif; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,0.06);">' +
+          '<div style="background: #0f294a; color: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+            '<span style="background: #f59e0b; color: #0f294a; font-weight: 700; padding: 3px 9px; border-radius: 5px; font-size: 12px;">' + idEdif + '</span>' +
+            '<span style="background: #2563eb; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;">' + facultad + '</span>' +
           '</div>' +
-          '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 6px -8px;">' +
-            '<tr>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
-                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Área construida</div>' +
-                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
-              '</td>' +
-              '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
-                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
-                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + pisos + '</div>' +
-              '</td>' +
-            '</tr>' +
-          '</table>' +
-          '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 8px -8px;">' +
-            '<tr>' +
-              '<td style="width: 30%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
-                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Aulas</div>' +
-                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalAula + '</div>' +
-              '</td>' +
-              '<td style="width: 28%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
-                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Baños</div>' +
-                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalBan + '</div>' +
-              '</td>' +
-              '<td style="width: 42%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
-                '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Año construcción</div>' +
-                '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + anioConst + '</div>' +
-              '</td>' +
-            '</tr>' +
-          '</table>' +
-          '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 10px; text-align: center; font-size: 11px; color: #334155;">' +
-            '<strong>COORDENADAS UTM:</strong> X: ' + coordX + ', Y: ' + coordY +
+          '<div style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0;">' +
+            '<div style="font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25; text-transform: uppercase;">' + nombreOf + '</div>' +
+            '<div style="font-size: 12px; color: #64748b; margin-top: 3px;">' + facultad + '</div>' +
           '</div>' +
-          mediaBoxHtml +
-        '</div>' +
-      '</div>';
+          '<div style="padding: 12px 14px; background: #f8fafc;">' +
+            '<div style="background: #1e3a8a; color: #ffffff; text-align: center; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 10px;">FICHA TÉCNICA · EDIFICIO ' + idEdif + '</div>' +
+            '<div style="font-size: 12px; color: #334155; margin-bottom: 10px; line-height: 1.5; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">' +
+              '<div><strong>Ubicación:</strong> ' + zonaCampu + ' · <strong>Uso:</strong> ' + tipoUso + '</div>' +
+              '<div style="margin-top: 3px;"><strong>Sub-uso:</strong> ' + subUso + '</div>' +
+            '</div>' +
+            '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 6px -8px;">' +
+              '<tr>' +
+                '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                  '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Área construida</div>' +
+                  '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + (areaM2 !== '' ? areaM2 + ' m²' : '') + '</div>' +
+                '</td>' +
+                '<td style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; text-align: center;">' +
+                  '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Niveles / pisos</div>' +
+                  '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + pisos + '</div>' +
+                '</td>' +
+              '</tr>' +
+            '</table>' +
+            '<table style="width: 100%; border-collapse: separate; border-spacing: 8px; margin: 0 -8px 8px -8px;">' +
+              '<tr>' +
+                '<td style="width: 30%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                  '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Aulas</div>' +
+                  '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalAula + '</div>' +
+                '</td>' +
+                '<td style="width: 28%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                  '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Baños</div>' +
+                  '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + totalBan + '</div>' +
+                '</td>' +
+                '<td style="width: 42%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 6px; text-align: center;">' +
+                  '<div style="font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase;">Año construcción</div>' +
+                  '<div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 3px;">' + anioConst + '</div>' +
+                '</td>' +
+              '</tr>' +
+            '</table>' +
+            '<div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 10px; text-align: center; font-size: 11px; color: #334155;">' +
+              '<strong>COORDENADAS UTM:</strong> X: ' + coordX + ', Y: ' + coordY +
+            '</div>' +
+            mediaBoxHtml +
+          '</div>' +
+        '</div>';
 
       layer.on('click', function () {
         showFichaInRightPanel(panelHtml);
+        initFacultadLogoBanner(facultad, nombreOf);
         initMediaCarouselForEdificio(idEdif);
       });
     }
