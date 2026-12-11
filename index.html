@@ -75,15 +75,13 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    /* Integrar árbol de capas de qgis2web dentro del panel izquierdo */
-    #nativeControlsHost .leaflet-control-layers {
-      position: relative !important;
-      float: none !important;
-      margin: 0 !important;
-      box-shadow: none !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 10px !important;
-      background: #ffffff !important;
+    .swatch-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(35, 35, 35, 0.45);
+      flex-shrink: 0;
+      display: inline-block;
     }
   </style>
 </head>
@@ -147,77 +145,131 @@
   <!-- CONTENEDOR PRINCIPAL DE TRABAJO -->
   <div class="flex-1 flex relative overflow-hidden">
 
-    <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS, LEYENDA QGIS Y LISTADO -->
+    <!-- 2. PANEL LATERAL IZQUIERDO: CAPAS DESPLEGABLES Y LISTADO -->
     <aside id="leftSidebar" class="w-72 sm:w-80 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0 transition-transform duration-300 absolute md:relative inset-y-0 left-0 transform -translate-x-full md:translate-x-0 shadow-lg md:shadow-none">
       <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2 font-semibold text-xs uppercase tracking-wider text-unahBlue">
           <i data-lucide="layers" class="w-4 h-4 text-unahGoldDark"></i>
-          Gestor de Capas y Leyenda
+          Capas del Mapa
         </div>
         <button id="closeLeftBtn" type="button" class="md:hidden p-1 text-slate-500 hover:text-slate-800 rounded">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Capas del proyecto QGIS -->
-      <div class="p-3 border-b border-slate-200 space-y-2">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Capas del Mapa</p>
+      <!-- 5 Botones / Tarjetas Desplegables de Capas -->
+      <div class="p-3 border-b border-slate-200 space-y-2 overflow-y-auto max-h-[58%]">
 
-        <label class="flex items-center justify-between p-2 rounded-lg bg-blue-50/70 border border-blue-200 cursor-pointer text-xs">
-          <span class="flex items-center gap-2 font-semibold text-slate-800">
-            <input type="checkbox" id="chk_Principales" checked class="w-4 h-4 rounded accent-unahBlue" />
-            <i data-lucide="building-2" class="w-4 h-4 text-unahBlue"></i>
-            Edificios Principales
-          </span>
-          <span class="text-[10px] font-mono text-slate-500">4</span>
-        </label>
-
-        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
-          <span class="flex items-center gap-2 font-semibold text-slate-800">
-            <input type="checkbox" id="chk_Secundarios" checked class="w-4 h-4 rounded accent-unahBlue" />
-            <i data-lucide="building" class="w-4 h-4 text-orange-600"></i>
-            Edificios Secundarios
-          </span>
-          <span class="text-[10px] font-mono text-slate-500">3</span>
-        </label>
-
-        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
-          <span class="flex items-center gap-2 font-semibold text-slate-800">
-            <input type="checkbox" id="chk_Limites" checked class="w-4 h-4 rounded accent-unahBlue" />
-            <i data-lucide="scan" class="w-4 h-4 text-purple-700"></i>
-            Limites_CU
-          </span>
-          <span class="text-[10px] font-mono text-slate-500">2</span>
-        </label>
-
-        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
-          <span class="flex items-center gap-2 font-semibold text-slate-800">
-            <input type="checkbox" id="chk_Calles" checked class="w-4 h-4 rounded accent-unahBlue" />
-            <i data-lucide="route" class="w-4 h-4 text-red-600"></i>
-            Calles
-          </span>
-          <span class="text-[10px] font-mono text-slate-500">1</span>
-        </label>
-
-        <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
-          <span class="flex items-center gap-2 font-semibold text-slate-800">
-            <input type="checkbox" id="chk_OSM" checked class="w-4 h-4 rounded accent-unahBlue" />
-            <i data-lucide="map" class="w-4 h-4 text-emerald-700"></i>
-            OSM Standard
-          </span>
-          <span class="text-[10px] font-mono text-slate-500">0</span>
-        </label>
-      </div>
-
-      <!-- Árbol de Capas / Leyenda QGIS2Web -->
-      <div class="p-3 border-b border-slate-200 bg-slate-50/60">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-600 flex items-center gap-1.5">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-unahBlue"></i>
-            Leyenda QGIS2Web
-          </span>
+        <!-- 1. Edificios Principales (con clasificaciones por facultad) -->
+        <div class="rounded-lg bg-blue-50/60 border border-blue-200 overflow-hidden">
+          <div class="flex items-center justify-between p-2 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="chk_Principales" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+              <i data-lucide="building-2" class="w-4 h-4 text-unahBlue shrink-0"></i>
+              <span class="truncate">Edificios Principales</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono text-slate-500">4</span>
+              <button type="button" onclick="toggleLayerLegend('legend_Principales', 'chevron_Principales')" class="p-1 rounded hover:bg-blue-100 text-slate-600 transition" title="Desplegar clasificaciones por facultad">
+                <i id="chevron_Principales" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+              </button>
+            </div>
+          </div>
+          <div id="legend_Principales" class="hidden px-2.5 pb-2.5 pt-1 border-t border-blue-200/70 bg-white/90 space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,4,0,0.908);"></span><span>Ciencias</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(193,178,0,0.908);"></span><span>Ciencias Economicas</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(0,184,218,0.908);"></span><span>Ciencias Espaciales</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(8,0,94,0.908);"></span><span>Ciencias Juridicas</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(50,244,200,0.908);"></span><span>Ciencias Medicas</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(162,220,112,0.908);"></span><span>Ciencias Sociales</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(132,11,121,0.908);"></span><span>Humanidades y Artes</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(6,78,19,0.908);"></span><span>Ingenieria</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(240,225,141,0.908);"></span><span>Odontologia</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,132,0,0.908);"></span><span>VOAE</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,255,255,0.908);"></span><span>Servicios Univeristarios</span></div>
+          </div>
         </div>
-        <div id="nativeControlsHost" class="text-xs"></div>
+
+        <!-- 2. Edificios Secundarios -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between p-2 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="chk_Secundarios" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+              <i data-lucide="building" class="w-4 h-4 text-orange-600 shrink-0"></i>
+              <span class="truncate">Edificios Secundarios</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono text-slate-500">3</span>
+              <button type="button" onclick="toggleLayerLegend('legend_Secundarios', 'chevron_Secundarios')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
+                <i id="chevron_Secundarios" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+              </button>
+            </div>
+          </div>
+          <div id="legend_Secundarios" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(206,49,7,0.94);"></span><span>Edificios Secundarios</span></div>
+          </div>
+        </div>
+
+        <!-- 3. Limites_CU -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between p-2 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="chk_Limites" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+              <i data-lucide="scan" class="w-4 h-4 text-purple-700 shrink-0"></i>
+              <span class="truncate">Limites_CU</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono text-slate-500">2</span>
+              <button type="button" onclick="toggleLayerLegend('legend_Limites', 'chevron_Limites')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
+                <i id="chevron_Limites" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+              </button>
+            </div>
+          </div>
+          <div id="legend_Limites" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: transparent; border: 2px solid rgba(120,18,236,1.0);"></span><span>Perímetro Ciudad Universitaria</span></div>
+          </div>
+        </div>
+
+        <!-- 4. Calles -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between p-2 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="chk_Calles" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+              <i data-lucide="route" class="w-4 h-4 text-red-600 shrink-0"></i>
+              <span class="truncate">Calles</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono text-slate-500">1</span>
+              <button type="button" onclick="toggleLayerLegend('legend_Calles', 'chevron_Calles')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
+                <i id="chevron_Calles" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+              </button>
+            </div>
+          </div>
+          <div id="legend_Calles" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="inline-block w-4 h-1 rounded" style="background: rgba(255,0,4,0.85);"></span><span>Red vial interna</span></div>
+          </div>
+        </div>
+
+        <!-- 5. OSM Standard -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between p-2 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="chk_OSM" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+              <i data-lucide="map" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span class="truncate">OSM Standard</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono text-slate-500">0</span>
+              <button type="button" onclick="toggleLayerLegend('legend_OSM', 'chevron_OSM')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar información de capa base">
+                <i id="chevron_OSM" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+              </button>
+            </div>
+          </div>
+          <div id="legend_OSM" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #e2e8f0;"></span><span>Mapa base OpenStreetMap</span></div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Lista rápida de Edificios Principales -->
@@ -290,7 +342,7 @@
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-800">Capas:</strong> Activa o desactiva <em>Edificios Principales</em>, <em>Edificios Secundarios</em>, <em>Limites_CU</em>, <em>Calles</em> y <em>OSM Standard</em> desde el panel izquierdo o desde la leyenda.</p>
+        <p><strong class="text-slate-800">Capas y Facultades:</strong> Activa o desactiva las capas y despliega la flecha de cada botón para ver sus colores y facultades.</p>
         <p><strong class="text-slate-800">Búsqueda y Medición:</strong> Usa el buscador superior, la lista de edificios o el botón <strong>Medir</strong> en la barra superior.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al tocar un edificio en el mapa se abre su ficha únicamente en el panel derecho.</p>
       </div>
@@ -654,18 +706,6 @@
     bounds_group.addLayer(layer_EdificiosPrincipales_4);
     map.addLayer(layer_EdificiosPrincipales_4);
 
-    var overlaysTree = [
-      { label: 'Edificios Principales<br /><table><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ciencias0.png" /></td><td>Ciencias</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEconomicas1.png" /></td><td>Ciencias Economicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasEspaciales2.png" /></td><td>Ciencias Espaciales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasJuridicas3.png" /></td><td>Ciencias Juridicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasMedicas4.png" /></td><td>Ciencias Medicas</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_CienciasSociales5.png" /></td><td>Ciencias Sociales</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_HumanidadesyArtes6.png" /></td><td>Humanidades y Artes</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Ingenieria7.png" /></td><td>Ingenieria</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_Odontologia8.png" /></td><td>Odontologia</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_VOAE9.png" /></td><td>VOAE</td></tr><tr><td style="text-align: center;"><img src="legend/EdificiosPrincipales_4_ServiciosUniveristarios10.png" /></td><td>Servicios Univeristarios</td></tr></table>', layer: layer_EdificiosPrincipales_4 },
-      { label: '<img src="legend/EdificiosSecundarios_3.png" /> Edificios Secundarios', layer: layer_EdificiosSecundarios_3 },
-      { label: '<img src="legend/Limites_CU_2.png" /> Limites_CU', layer: layer_Limites_CU_2 },
-      { label: '<img src="legend/calles_1.png" /> calles', layer: layer_calles_1 },
-      { label: "OSM Standard", layer: layer_OSMStandard_0, radioGroup: 'bm' },
-    ];
-
-    var lay = L.control.layers.tree(null, overlaysTree, {
-      collapsed: false,
-    });
-    lay.addTo(map);
     setBounds();
 
     resetLabels([layer_EdificiosPrincipales_4]);
@@ -673,12 +713,15 @@
     map.on("layeradd", function () { resetLabels([layer_EdificiosPrincipales_4]); });
     map.on("layerremove", function () { resetLabels([layer_EdificiosPrincipales_4]); });
 
-    /* Mover únicamente el árbol de capas/leyenda al panel izquierdo */
-    function mountControlsInSidebar() {
-      var host = document.getElementById('nativeControlsHost');
-      if (!host) return;
-      var layersEl = document.querySelector('.leaflet-control-layers');
-      if (layersEl) host.appendChild(layersEl);
+    function toggleLayerLegend(panelId, chevronId) {
+      var panel = document.getElementById(panelId);
+      var chevron = document.getElementById(chevronId);
+      if (!panel) return;
+      var isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      if (chevron) {
+        chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
     }
 
     function populateEdificiosList(filterText) {
@@ -854,7 +897,6 @@
       if (window.lucide && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
       }
-      mountControlsInSidebar();
       bindLayerCheckboxes();
       populateEdificiosList('');
     });
