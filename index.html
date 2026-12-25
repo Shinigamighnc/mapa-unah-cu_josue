@@ -29,11 +29,6 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Three.js (versión r128 clásica con soporte global THREE y OrbitControls) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
@@ -65,10 +60,6 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-    }
-    #threeCanvasHost {
-      width: 100%;
-      height: 100%;
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -151,10 +142,6 @@
 
     <!-- Botones de Herramientas Rápidas -->
     <div class="flex items-center gap-1 sm:gap-1.5">
-      <button type="button" onclick="toggle3DView()" id="btnToggle3D" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-unahGold text-unahBlue hover:bg-unahGoldDark transition shadow-xs" title="Cambiar entre Mapa 2D y Apartado 3D">
-        <i data-lucide="box" class="w-4 h-4"></i>
-        <span id="btnToggle3DLabel" class="hidden sm:inline">Vista 3D</span>
-      </button>
       <button type="button" onclick="triggerMeasureControl()" id="btnMeasure" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-unahLightBlue hover:bg-white/15 transition border border-white/10" title="Herramienta de medición">
         <i data-lucide="ruler" class="w-4 h-4 text-unahGold"></i>
         <span class="hidden lg:inline">Medir</span>
@@ -277,22 +264,31 @@
           </div>
         </div>
 
-        <!-- 5. OSM Standard -->
+        <!-- 5. Mapas bases (Selector desplegable) -->
         <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
-          <div class="flex items-center justify-between p-2 text-xs">
-            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" id="chk_OSM" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+          <div class="flex items-center justify-between p-2 text-xs gap-1.5">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer shrink-0">
+              <input type="checkbox" id="chk_Basemap" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
               <i data-lucide="map" class="w-4 h-4 text-emerald-700 shrink-0"></i>
-              <span class="truncate">OSM Standard</span>
+              <span>Mapas bases</span>
             </label>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="toggleLayerLegend('legend_OSM', 'chevron_OSM')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar información de capa base">
-                <i id="chevron_OSM" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            <div class="flex items-center gap-1 flex-1 min-w-0 justify-end">
+              <select
+                id="sel_Basemap"
+                aria-label="Seleccionar mapa base"
+                class="bg-white border border-slate-300 rounded-md px-2 py-1 text-[11px] font-medium text-slate-700 focus:outline-none focus:border-unahBlue max-w-[132px] w-full"
+              >
+                <option value="osm">OSM Standard</option>
+                <option value="sombra">Mapa de sombra</option>
+              </select>
+              <button type="button" onclick="toggleLayerLegend('legend_Basemap', 'chevron_Basemap')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition shrink-0" title="Desplegar información de mapas base">
+                <i id="chevron_Basemap" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
             </div>
           </div>
-          <div id="legend_OSM" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #e2e8f0;"></span><span>Mapa base OpenStreetMap</span></div>
+          <div id="legend_Basemap" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #e2e8f0;"></span><span>OSM Standard (OpenStreetMap)</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #64748b;"></span><span>Mapa de sombra (tiles/Mapas bases sombra)</span></div>
           </div>
         </div>
 
@@ -306,32 +302,12 @@
       <div class="flex-1 overflow-y-auto p-2 space-y-1.5" id="edificiosList"></div>
     </aside>
 
-    <!-- 3. ÁREA CENTRAL: MAPA 2D + APARTADO 3D -->
+    <!-- 3. ÁREA CENTRAL: MAPA INTERACTIVO -->
     <main id="mapContainer" class="flex-1 min-w-0 relative bg-slate-200 h-full">
       <div id="map"></div>
 
-      <!-- Apartado 3D (oculto por defecto hasta pulsar Vista 3D) -->
-      <section id="view3DContainer" class="hidden absolute inset-0 z-10 bg-slate-900 flex flex-col">
-        <div class="bg-slate-950/90 text-white px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-unahGold"></span>
-            <span class="font-semibold">Escena 3D</span>
-            <span id="active3DBuildingBadge" class="bg-unahLightBlue text-unahGold px-2 py-0.5 rounded font-mono text-[11px]">Vista General</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="reset3DCamera()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-100 transition">Reiniciar cámara</button>
-            <button type="button" onclick="toggle3DView(false)" class="px-2.5 py-1 rounded bg-unahGold text-unahBlue font-semibold hover:bg-unahGoldDark transition">Volver a Mapa 2D</button>
-          </div>
-        </div>
-
-        <div class="relative flex-1 min-h-0">
-          <div id="threeCanvasHost"></div>
-          <div id="threeStatusBanner" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md bg-slate-950/85 text-slate-200 border border-slate-700 rounded-lg px-3 py-2 text-[11px] leading-relaxed backdrop-blur-xs pointer-events-none"></div>
-        </div>
-      </section>
-
-      <!-- Controles flotantes de zoom (Mapa 2D) -->
-      <div id="map2DControls" class="absolute top-3 left-3 z-10 flex flex-col bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+      <!-- Controles flotantes de zoom -->
+      <div class="absolute top-3 left-3 z-10 flex flex-col bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
         <button type="button" onclick="map.zoomIn()" class="p-2.5 hover:bg-slate-100 text-slate-700 border-b border-slate-100 transition" title="Acercar">
           <i data-lucide="plus" class="w-4 h-4"></i>
         </button>
@@ -343,8 +319,8 @@
         </button>
       </div>
 
-      <!-- Etiqueta inferior izquierda (Mapa 2D) -->
-      <div id="map2DFooterBadge" class="hidden sm:flex items-center gap-2 absolute bottom-6 left-3 z-10 bg-white/95 backdrop-blur px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold text-unahBlue">
+      <!-- Etiqueta inferior izquierda -->
+      <div class="hidden sm:flex items-center gap-2 absolute bottom-6 left-3 z-10 bg-white/95 backdrop-blur px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold text-unahBlue">
         <i data-lucide="graduation-cap" class="w-4 h-4 text-unahGoldDark"></i>
         <span>Atlas de uso de los edificios • UNAH</span>
       </div>
@@ -389,7 +365,8 @@
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas y Facultades:</strong> Activa o desactiva las capas y despliega la flecha de cada botón para ver sus colores y facultades.</p>
-        <p><strong class="text-slate-800">Apartado 3D:</strong> Usa el botón <strong>Vista 3D</strong> en la barra superior para abrir el visor 3D e inspeccionar los modelos de edificios cuando estén cargados.</p>
+        <p><strong class="text-slate-800">Mapas Bases:</strong> Usa el selector junto a Mapas bases para alternar entre OSM Standard y Mapa de sombra.</p>
+        <p><strong class="text-slate-800">Fachadas, Interiores y Directorios:</strong> En los Edificios Principales puedes recorrer la fachada, las fotografías internas y el directorio con las flechas del visor.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
       <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
@@ -429,211 +406,11 @@
       if (typeof map !== 'undefined' && map) {
         map.invalidateSize({ animate: false });
       }
-      if (typeof resizeThreeScene === 'function') {
-        resizeThreeScene();
-      }
     }
 
     var hash = new L.Hash(map);
     map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
     var autolinker = new Autolinker({ truncate: { length: 30, location: 'smart' } });
-
-    /* ================= APARTADO 3D (THREE.JS + GLTFLoader) ================= */
-    var is3DViewActive = false;
-    var threeScene = null;
-    var threeCamera = null;
-    var threeRenderer = null;
-    var threeControls = null;
-    var threeModelGroup = null;
-    var threeCurrentModel = null;
-    var threeAnimationId = null;
-    var selected3DBuildingId = '';
-
-    function setThreeStatus(msg) {
-      var banner = document.getElementById('threeStatusBanner');
-      if (!banner) return;
-      if (!msg) {
-        banner.classList.add('hidden');
-        banner.textContent = '';
-      } else {
-        banner.textContent = msg;
-        banner.classList.remove('hidden');
-      }
-    }
-
-    function initThreeSceneOnce() {
-      if (threeScene) return;
-      var host = document.getElementById('threeCanvasHost');
-      if (!host || !window.THREE) return;
-
-      var width = Math.max(host.clientWidth, 1);
-      var height = Math.max(host.clientHeight, 1);
-
-      threeScene = new THREE.Scene();
-      threeScene.background = new THREE.Color(0x0f172a);
-
-      threeCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 2000);
-      threeCamera.position.set(18, 14, 18);
-
-      threeRenderer = new THREE.WebGLRenderer({ antialias: true });
-      threeRenderer.setSize(width, height);
-      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      host.innerHTML = '';
-      host.appendChild(threeRenderer.domElement);
-
-      if (THREE.OrbitControls) {
-        threeControls = new THREE.OrbitControls(threeCamera, threeRenderer.domElement);
-        threeControls.enableDamping = true;
-        threeControls.dampingFactor = 0.06;
-        threeControls.target.set(0, 2, 0);
-        threeControls.update();
-      }
-
-      var hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
-      threeScene.add(hemiLight);
-
-      var dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
-      dirLight.position.set(25, 40, 20);
-      threeScene.add(dirLight);
-
-      var grid = new THREE.GridHelper(60, 30, 0xf2a900, 0x1e293b);
-      threeScene.add(grid);
-
-      threeModelGroup = new THREE.Group();
-      threeScene.add(threeModelGroup);
-
-      // Cubo marcador inicial para confirmar que el visor 3D renderiza bien
-      var placeholderMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(6, 4, 6),
-        new THREE.MeshStandardMaterial({ color: 0x004b87, roughness: 0.5, metalness: 0.1 })
-      );
-      placeholderMesh.position.set(0, 2, 0);
-      placeholderMesh.name = 'placeholder_building';
-      threeModelGroup.add(placeholderMesh);
-
-      function animateThree() {
-        threeAnimationId = requestAnimationFrame(animateThree);
-        if (threeControls) threeControls.update();
-        if (threeRenderer && threeScene && threeCamera) {
-          threeRenderer.render(threeScene, threeCamera);
-        }
-      }
-      animateThree();
-
-      setThreeStatus('Visor 3D listo. Agrega modelos .glb en modelos_3d/ (ej. modelos_3d/EDIF_ID.glb) para ver cada edificio.');
-    }
-
-    function resizeThreeScene() {
-      if (!threeRenderer || !threeCamera) return;
-      var host = document.getElementById('threeCanvasHost');
-      if (!host) return;
-      var w = Math.max(host.clientWidth, 1);
-      var h = Math.max(host.clientHeight, 1);
-      threeCamera.aspect = w / h;
-      threeCamera.updateProjectionMatrix();
-      threeRenderer.setSize(w, h);
-    }
-
-    function reset3DCamera() {
-      if (!threeCamera || !threeControls) return;
-      threeCamera.position.set(18, 14, 18);
-      threeControls.target.set(0, 2, 0);
-      threeControls.update();
-    }
-
-    function frameObjectIn3D(obj) {
-      if (!obj || !threeCamera || !threeControls) return;
-      var box = new THREE.Box3().setFromObject(obj);
-      if (box.isEmpty()) return;
-      var center = box.getCenter(new THREE.Vector3());
-      var size = box.getSize(new THREE.Vector3());
-      var maxDim = Math.max(size.x, size.y, size.z, 2);
-
-      threeControls.target.copy(center);
-      threeCamera.position.set(
-        center.x + maxDim * 1.35,
-        center.y + maxDim * 0.95,
-        center.z + maxDim * 1.35
-      );
-      threeControls.update();
-    }
-
-    function loadBuilding3DModel(idEdif, nombreEdif) {
-      initThreeSceneOnce();
-      selected3DBuildingId = String(idEdif || '').trim();
-
-      var badge = document.getElementById('active3DBuildingBadge');
-      if (badge) {
-        badge.textContent = selected3DBuildingId
-          ? (selected3DBuildingId + (nombreEdif ? ' · ' + nombreEdif : ''))
-          : 'Vista General';
-      }
-
-      if (!selected3DBuildingId || !threeModelGroup || !THREE.GLTFLoader) return;
-
-      var loader = new THREE.GLTFLoader();
-      var candidates = [
-        'modelos_3d/' + encodeURIComponent(selected3DBuildingId) + '.glb',
-        'modelos_3d/' + encodeURIComponent(selected3DBuildingId.toUpperCase()) + '.glb',
-        'modelos_3d/' + encodeURIComponent(selected3DBuildingId.toLowerCase()) + '.glb'
-      ];
-
-      function tryLoadAt(idx) {
-        if (idx >= candidates.length) {
-          setThreeStatus('Aún no hay modelo .glb en modelos_3d/ para el edificio "' + selected3DBuildingId + '".');
-          return;
-        }
-        loader.load(
-          candidates[idx],
-          function (gltf) {
-            if (threeCurrentModel) {
-              threeModelGroup.remove(threeCurrentModel);
-            }
-            var placeholder = threeModelGroup.getObjectByName('placeholder_building');
-            if (placeholder) placeholder.visible = false;
-
-            threeCurrentModel = gltf.scene;
-            threeModelGroup.add(threeCurrentModel);
-            frameObjectIn3D(threeCurrentModel);
-            setThreeStatus('Modelo 3D cargado para ' + selected3DBuildingId + '. Arrastra para rotar y usa la rueda para acercar.');
-          },
-          undefined,
-          function () {
-            tryLoadAt(idx + 1);
-          }
-        );
-      }
-
-      tryLoadAt(0);
-    }
-
-    function toggle3DView(forceState) {
-      var container3D = document.getElementById('view3DContainer');
-      var mapEl = document.getElementById('map');
-      var map2DControls = document.getElementById('map2DControls');
-      var map2DFooter = document.getElementById('map2DFooterBadge');
-      var btnLabel = document.getElementById('btnToggle3DLabel');
-      if (!container3D || !mapEl) return;
-
-      is3DViewActive = typeof forceState === 'boolean' ? forceState : !is3DViewActive;
-
-      if (is3DViewActive) {
-        container3D.classList.remove('hidden');
-        mapEl.classList.add('invisible');
-        if (map2DControls) map2DControls.classList.add('hidden');
-        if (map2DFooter) map2DFooter.classList.add('hidden');
-        if (btnLabel) btnLabel.textContent = 'Mapa 2D';
-        initThreeSceneOnce();
-        setTimeout(resizeThreeScene, 40);
-      } else {
-        container3D.classList.add('hidden');
-        mapEl.classList.remove('invisible');
-        if (map2DControls) map2DControls.classList.remove('hidden');
-        if (map2DFooter) map2DFooter.classList.remove('hidden');
-        if (btnLabel) btnLabel.textContent = 'Vista 3D';
-        setTimeout(refreshMapLayout, 50);
-      }
-    }
 
     /* Marcado de círculo rojo exclusivo de la barra del buscador */
     var searchHighlightGroup = L.layerGroup().addTo(map);
@@ -953,10 +730,12 @@
     var bounds_group = new L.featureGroup([]);
     function setBounds() {}
 
-    map.createPane('pane_OSMStandard_0');
-    map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+    /* Mapas base intercambiables (OSM Standard y Mapa de sombra) */
+    map.createPane('pane_Basemap_0');
+    map.getPane('pane_Basemap_0').style.zIndex = 400;
+
     var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      pane: 'pane_OSMStandard_0',
+      pane: 'pane_Basemap_0',
       opacity: 1.0,
       attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
       minZoom: 1,
@@ -964,6 +743,57 @@
       minNativeZoom: 0,
       maxNativeZoom: 19
     });
+
+    function createSombraTileLayer(ext, useTms) {
+      var folder = encodeURIComponent('Mapas bases sombra');
+      var url = './tiles/' + folder + '/{z}/{x}/{y}.' + ext;
+      var lyr = L.tileLayer(url, {
+        pane: 'pane_Basemap_0',
+        opacity: 1.0,
+        tms: Boolean(useTms),
+        attribution: 'Mapa de sombra · UNAH',
+        minZoom: 1,
+        maxZoom: 28,
+        minNativeZoom: 15,
+        maxNativeZoom: 20
+      });
+      if (ext === 'jpg') {
+        var switchedToPng = false;
+        lyr.on('tileerror', function () {
+          if (switchedToPng || !map.hasLayer(lyr)) return;
+          switchedToPng = true;
+          map.removeLayer(lyr);
+          layer_MapaSombra_0 = createSombraTileLayer('png', useTms);
+          if (activeBasemapKey === 'sombra' && document.getElementById('chk_Basemap')?.checked) {
+            map.addLayer(layer_MapaSombra_0);
+          }
+        });
+      }
+      return lyr;
+    }
+
+    var layer_MapaSombra_0 = createSombraTileLayer('jpg', false);
+    var activeBasemapKey = 'osm';
+
+    function getBasemapLayer(key) {
+      return key === 'sombra' ? layer_MapaSombra_0 : layer_OSMStandard_0;
+    }
+
+    function applyBasemapSelection() {
+      var chk = document.getElementById('chk_Basemap');
+      var sel = document.getElementById('sel_Basemap');
+      var nextKey = sel ? sel.value : 'osm';
+      var enabled = chk ? chk.checked : true;
+
+      map.removeLayer(layer_OSMStandard_0);
+      map.removeLayer(layer_MapaSombra_0);
+      activeBasemapKey = nextKey;
+
+      if (enabled) {
+        map.addLayer(getBasemapLayer(activeBasemapKey));
+      }
+    }
+
     map.addLayer(layer_OSMStandard_0);
 
     function pop_calles_1(feature, layer) {
@@ -1249,7 +1079,6 @@
         showFichaInRightPanel(panelHtml);
         initFacultadLogoBanner(facultad, nombreOf);
         initMediaCarouselForEdificio(idEdif);
-        loadBuilding3DModel(idEdif, nombreOf);
       });
     }
 
@@ -1380,8 +1209,7 @@
         ['chk_Principales', layer_EdificiosPrincipales_4],
         ['chk_Secundarios', layer_EdificiosSecundarios_3],
         ['chk_Limites', layer_Limites_CU_2],
-        ['chk_Calles', layer_calles_1],
-        ['chk_OSM', layer_OSMStandard_0]
+        ['chk_Calles', layer_calles_1]
       ];
       mapPairs.forEach(function (pair) {
         var chk = document.getElementById(pair[0]);
@@ -1397,6 +1225,20 @@
           });
         }
       });
+
+      var chkBasemap = document.getElementById('chk_Basemap');
+      var selBasemap = document.getElementById('sel_Basemap');
+      if (chkBasemap) {
+        chkBasemap.addEventListener('change', applyBasemapSelection);
+      }
+      if (selBasemap) {
+        selBasemap.addEventListener('change', function () {
+          if (chkBasemap && !chkBasemap.checked) {
+            chkBasemap.checked = true;
+          }
+          applyBasemapSelection();
+        });
+      }
     }
 
     function triggerMeasureControl() {
