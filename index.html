@@ -200,23 +200,32 @@
               <span class="truncate">Edificios Principales</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="toggleLayerLegend('legend_Principales', 'chevron_Principales')" class="p-1 rounded hover:bg-blue-100 text-slate-600 transition" title="Desplegar clasificaciones por facultad">
+              <button type="button" onclick="toggleLayerLegend('legend_Principales', 'chevron_Principales')" class="p-1 rounded hover:bg-blue-100 text-slate-600 transition" title="Desplegar clasificaciones y opacidad">
                 <i id="chevron_Principales" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
             </div>
           </div>
-          <div id="legend_Principales" class="hidden px-2.5 pb-2.5 pt-1 border-t border-blue-200/70 bg-white/90 space-y-1.5 text-[11px] text-slate-700">
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,4,0,0.908);"></span><span>Ciencias</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(193,178,0,0.908);"></span><span>Ciencias Economicas</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(0,184,218,0.908);"></span><span>Ciencias Espaciales</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(8,0,94,0.908);"></span><span>Ciencias Juridicas</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(50,244,200,0.908);"></span><span>Ciencias Medicas</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(162,220,112,0.908);"></span><span>Ciencias Sociales</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(132,11,121,0.908);"></span><span>Humanidades y Artes</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(6,78,19,0.908);"></span><span>Ingenieria</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(240,225,141,0.908);"></span><span>Odontologia</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,132,0,0.908);"></span><span>VOAE</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,255,255,0.908);"></span><span>Servicios Univeristarios</span></div>
+          <div id="legend_Principales" class="hidden px-2.5 pb-2.5 pt-1.5 border-t border-blue-200/70 bg-white/90 space-y-2 text-[11px] text-slate-700">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600">
+                <span>Opacidad polígonos</span>
+                <span id="lbl_opacity_Principales" class="font-mono text-unahBlue">91%</span>
+              </div>
+              <input type="range" id="rng_opacity_Principales" min="0" max="100" value="91" class="w-full h-1.5 accent-unahBlue cursor-pointer" />
+            </div>
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,4,0,0.908);"></span><span>Ciencias</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(193,178,0,0.908);"></span><span>Ciencias Economicas</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(0,184,218,0.908);"></span><span>Ciencias Espaciales</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(8,0,94,0.908);"></span><span>Ciencias Juridicas</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(50,244,200,0.908);"></span><span>Ciencias Medicas</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(162,220,112,0.908);"></span><span>Ciencias Sociales</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(132,11,121,0.908);"></span><span>Humanidades y Artes</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(6,78,19,0.908);"></span><span>Ingenieria</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(240,225,141,0.908);"></span><span>Odontologia</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,132,0,0.908);"></span><span>VOAE</span></div>
+              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,255,255,0.908);"></span><span>Servicios Univeristarios</span></div>
+            </div>
           </div>
         </div>
 
@@ -229,13 +238,20 @@
               <span class="truncate">Edificios Secundarios</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="toggleLayerLegend('legend_Secundarios', 'chevron_Secundarios')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología">
+              <button type="button" onclick="toggleLayerLegend('legend_Secundarios', 'chevron_Secundarios')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar simbología y opacidad">
                 <i id="chevron_Secundarios" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
             </div>
           </div>
-          <div id="legend_Secundarios" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(206,49,7,0.94);"></span><span>Edificios Secundarios</span></div>
+          <div id="legend_Secundarios" class="hidden px-2.5 pb-2.5 pt-1.5 border-t border-slate-200 bg-white space-y-2 text-[11px] text-slate-700">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600">
+                <span>Opacidad polígonos</span>
+                <span id="lbl_opacity_Secundarios" class="font-mono text-unahBlue">94%</span>
+              </div>
+              <input type="range" id="rng_opacity_Secundarios" min="0" max="100" value="94" class="w-full h-1.5 accent-unahBlue cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-100"><span class="swatch-box" style="background: rgba(206,49,7,0.94);"></span><span>Edificios Secundarios</span></div>
           </div>
         </div>
 
@@ -277,22 +293,31 @@
           </div>
         </div>
 
-        <!-- 5. OSM Standard -->
+        <!-- 5. Mapas bases (Selector desplegable: Mapa de sombra / Ortofoto) -->
         <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
-          <div class="flex items-center justify-between p-2 text-xs">
-            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" id="chk_OSM" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
+          <div class="flex items-center justify-between p-2 text-xs gap-1.5">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer shrink-0">
+              <input type="checkbox" id="chk_Basemap" checked class="w-4 h-4 rounded accent-unahBlue shrink-0" />
               <i data-lucide="map" class="w-4 h-4 text-emerald-700 shrink-0"></i>
-              <span class="truncate">OSM Standard</span>
+              <span>Mapas bases</span>
             </label>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="toggleLayerLegend('legend_OSM', 'chevron_OSM')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition" title="Desplegar información de capa base">
-                <i id="chevron_OSM" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            <div class="flex items-center gap-1 flex-1 min-w-0 justify-end">
+              <select
+                id="sel_Basemap"
+                aria-label="Seleccionar mapa base"
+                class="bg-white border border-slate-300 rounded-md px-2 py-1 text-[11px] font-medium text-slate-700 focus:outline-none focus:border-unahBlue max-w-[136px] w-full"
+              >
+                <option value="sombra" selected>Mapa de sombra</option>
+                <option value="orto">Ortofoto</option>
+              </select>
+              <button type="button" onclick="toggleLayerLegend('legend_Basemap', 'chevron_Basemap')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition shrink-0" title="Desplegar información de mapas base">
+                <i id="chevron_Basemap" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
               </button>
             </div>
           </div>
-          <div id="legend_OSM" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #e2e8f0;"></span><span>Mapa base OpenStreetMap</span></div>
+          <div id="legend_Basemap" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #64748b;"></span><span>Mapa de sombra (tiles/Mapas bases sombra)</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #4d7c0f;"></span><span>Ortofoto (tiles/Mapa base Orto)</span></div>
           </div>
         </div>
 
@@ -388,7 +413,8 @@
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-800">Capas y Facultades:</strong> Activa o desactiva las capas y despliega la flecha de cada botón para ver sus colores y facultades.</p>
+        <p><strong class="text-slate-800">Capas y Opacidad:</strong> Activa o desactiva las capas y despliega la flecha para ver facultades y ajustar la opacidad de los polígonos.</p>
+        <p><strong class="text-slate-800">Mapas Bases:</strong> Alterna entre <strong>Mapa de sombra</strong> y <strong>Ortofoto</strong> desde el selector desplegable.</p>
         <p><strong class="text-slate-800">Apartado 3D:</strong> Usa el botón <strong>Vista 3D</strong> en la barra superior para abrir el visor 3D e inspeccionar los modelos de edificios cuando estén cargados.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
@@ -502,7 +528,6 @@
       threeModelGroup = new THREE.Group();
       threeScene.add(threeModelGroup);
 
-      // Cubo marcador inicial para confirmar que el visor 3D renderiza bien
       var placeholderMesh = new THREE.Mesh(
         new THREE.BoxGeometry(6, 4, 6),
         new THREE.MeshStandardMaterial({ color: 0x004b87, roughness: 0.5, metalness: 0.1 })
@@ -953,18 +978,64 @@
     var bounds_group = new L.featureGroup([]);
     function setBounds() {}
 
-    map.createPane('pane_OSMStandard_0');
-    map.getPane('pane_OSMStandard_0').style.zIndex = 400;
-    var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      pane: 'pane_OSMStandard_0',
-      opacity: 1.0,
-      attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
-      minZoom: 1,
-      maxZoom: 28,
-      minNativeZoom: 0,
-      maxNativeZoom: 19
-    });
-    map.addLayer(layer_OSMStandard_0);
+    /* Mapas base intercambiables: Mapa de sombra y Ortofoto (tiles/) */
+    map.createPane('pane_Basemap_0');
+    map.getPane('pane_Basemap_0').style.zIndex = 400;
+
+    var basemapLayers = {
+      sombra: null,
+      orto: null
+    };
+    var activeBasemapKey = 'sombra';
+
+    function createLocalTileLayer(folderName, label, ext, useTms) {
+      var url = './tiles/' + encodeURIComponent(folderName) + '/{z}/{x}/{y}.' + ext;
+      var lyr = L.tileLayer(url, {
+        pane: 'pane_Basemap_0',
+        opacity: 1.0,
+        tms: Boolean(useTms),
+        attribution: label + ' · UNAH',
+        minZoom: 1,
+        maxZoom: 28,
+        minNativeZoom: 15,
+        maxNativeZoom: 20
+      });
+      if (ext === 'jpg') {
+        var switchedToPng = false;
+        lyr.on('tileerror', function () {
+          var key = folderName.toLowerCase().indexOf('orto') !== -1 ? 'orto' : 'sombra';
+          if (switchedToPng || !map.hasLayer(lyr)) return;
+          switchedToPng = true;
+          map.removeLayer(lyr);
+          basemapLayers[key] = createLocalTileLayer(folderName, label, 'png', useTms);
+          if (activeBasemapKey === key && document.getElementById('chk_Basemap')?.checked) {
+            map.addLayer(basemapLayers[key]);
+          }
+        });
+      }
+      return lyr;
+    }
+
+    basemapLayers.sombra = createLocalTileLayer('Mapas bases sombra', 'Mapa de sombra', 'jpg', false);
+    basemapLayers.orto = createLocalTileLayer('Mapa base Orto', 'Ortofoto', 'jpg', false);
+
+    function applyBasemapSelection() {
+      var chk = document.getElementById('chk_Basemap');
+      var sel = document.getElementById('sel_Basemap');
+      var nextKey = sel && basemapLayers[sel.value] ? sel.value : 'sombra';
+      var enabled = chk ? chk.checked : true;
+
+      Object.keys(basemapLayers).forEach(function (k) {
+        if (basemapLayers[k]) map.removeLayer(basemapLayers[k]);
+      });
+      activeBasemapKey = nextKey;
+
+      if (enabled && basemapLayers[activeBasemapKey]) {
+        map.addLayer(basemapLayers[activeBasemapKey]);
+      }
+    }
+
+    map.addLayer(basemapLayers.sombra);
 
     function pop_calles_1(feature, layer) {
       var idVal = feature.properties && feature.properties['id'] !== null && feature.properties['id'] !== undefined ? feature.properties['id'] : '';
@@ -1114,17 +1185,18 @@
       });
     }
 
+    var opacitySecundarios = 0.94;
     function style_EdificiosSecundarios_3_0() {
       return {
         pane: 'pane_EdificiosSecundarios_3',
-        opacity: 1,
+        opacity: Math.min(1, Math.max(0.25, opacitySecundarios)),
         color: 'rgba(35,35,35,0.94)',
         dashArray: '',
         lineCap: 'butt',
         lineJoin: 'miter',
         weight: 1.0,
         fill: true,
-        fillOpacity: 1,
+        fillOpacity: opacitySecundarios,
         fillColor: 'rgba(206,49,7,0.94)',
         interactive: true,
       };
@@ -1253,30 +1325,32 @@
       });
     }
 
+    var opacityPrincipales = 0.908;
     function style_EdificiosPrincipales_4_0(feature) {
+      var borderOp = Math.min(1, Math.max(0.25, opacityPrincipales));
       switch (String(feature.properties['facultad'])) {
         case 'Ciencias':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,4,0,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,4,0,0.908)', interactive: true };
         case 'Ciencias Economicas':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(193,178,0,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(193,178,0,0.908)', interactive: true };
         case 'Ciencias Espaciales':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(0,184,218,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(0,184,218,0.908)', interactive: true };
         case 'Ciencias Juridicas':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(8,0,94,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(8,0,94,0.908)', interactive: true };
         case 'Ciencias Medicas':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(50,244,200,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(50,244,200,0.908)', interactive: true };
         case 'Ciencias Sociales':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(162,220,112,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(162,220,112,0.908)', interactive: true };
         case 'Humanidades y Artes':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(132,11,121,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(132,11,121,0.908)', interactive: true };
         case 'Ingenieria':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(6,78,19,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(6,78,19,0.908)', interactive: true };
         case 'Odontologia':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(240,225,141,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(240,225,141,0.908)', interactive: true };
         case 'VOAE':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,132,0,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,132,0,0.908)', interactive: true };
         case 'Servicios Univeristarios':
-          return { pane: 'pane_EdificiosPrincipales_4', opacity: 1, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(255,255,255,0.908)', interactive: true };
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,255,255,0.908)', interactive: true };
       }
     }
     map.createPane('pane_EdificiosPrincipales_4');
@@ -1293,6 +1367,30 @@
     });
     bounds_group.addLayer(layer_EdificiosPrincipales_4);
     map.addLayer(layer_EdificiosPrincipales_4);
+
+    function applyBuildingOpacityControls() {
+      var rngP = document.getElementById('rng_opacity_Principales');
+      var lblP = document.getElementById('lbl_opacity_Principales');
+      if (rngP) {
+        var valP = Number(rngP.value) / 100;
+        opacityPrincipales = valP;
+        if (lblP) lblP.textContent = Math.round(valP * 100) + '%';
+        if (layer_EdificiosPrincipales_4 && layer_EdificiosPrincipales_4.setStyle) {
+          layer_EdificiosPrincipales_4.setStyle(style_EdificiosPrincipales_4_0);
+        }
+      }
+
+      var rngS = document.getElementById('rng_opacity_Secundarios');
+      var lblS = document.getElementById('lbl_opacity_Secundarios');
+      if (rngS) {
+        var valS = Number(rngS.value) / 100;
+        opacitySecundarios = valS;
+        if (lblS) lblS.textContent = Math.round(valS * 100) + '%';
+        if (layer_EdificiosSecundarios_3 && layer_EdificiosSecundarios_3.setStyle) {
+          layer_EdificiosSecundarios_3.setStyle(style_EdificiosSecundarios_3_0);
+        }
+      }
+    }
 
     setBounds();
 
@@ -1380,8 +1478,7 @@
         ['chk_Principales', layer_EdificiosPrincipales_4],
         ['chk_Secundarios', layer_EdificiosSecundarios_3],
         ['chk_Limites', layer_Limites_CU_2],
-        ['chk_Calles', layer_calles_1],
-        ['chk_OSM', layer_OSMStandard_0]
+        ['chk_Calles', layer_calles_1]
       ];
       mapPairs.forEach(function (pair) {
         var chk = document.getElementById(pair[0]);
@@ -1397,6 +1494,25 @@
           });
         }
       });
+
+      var chkBasemap = document.getElementById('chk_Basemap');
+      var selBasemap = document.getElementById('sel_Basemap');
+      if (chkBasemap) {
+        chkBasemap.addEventListener('change', applyBasemapSelection);
+      }
+      if (selBasemap) {
+        selBasemap.addEventListener('change', function () {
+          if (chkBasemap && !chkBasemap.checked) {
+            chkBasemap.checked = true;
+          }
+          applyBasemapSelection();
+        });
+      }
+
+      var rngP = document.getElementById('rng_opacity_Principales');
+      var rngS = document.getElementById('rng_opacity_Secundarios');
+      if (rngP) rngP.addEventListener('input', applyBuildingOpacityControls);
+      if (rngS) rngS.addEventListener('input', applyBuildingOpacityControls);
     }
 
     function triggerMeasureControl() {
@@ -1513,6 +1629,7 @@
         lucide.createIcons();
       }
       bindLayerCheckboxes();
+      applyBuildingOpacityControls();
       populateEdificiosList('');
       syncAllLabels();
       refreshMapLayout();
