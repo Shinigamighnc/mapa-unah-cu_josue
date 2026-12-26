@@ -293,7 +293,7 @@
           </div>
         </div>
 
-        <!-- 5. Mapas bases (Selector desplegable: Mapa de sombra / Ortofoto / OpenStreetMap) -->
+        <!-- 5. Mapas bases (OSM siempre activo; selector para Mapa de sombra / Ortofoto / Ninguno) -->
         <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
           <div class="flex items-center justify-between p-2 text-xs gap-1.5">
             <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer shrink-0">
@@ -309,7 +309,7 @@
               >
                 <option value="sombra" selected>Mapa de sombra</option>
                 <option value="orto">Ortofoto</option>
-                <option value="osm">OpenStreetMap</option>
+                <option value="none">Ninguno (solo OSM)</option>
               </select>
               <button type="button" onclick="toggleLayerLegend('legend_Basemap', 'chevron_Basemap')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition shrink-0" title="Desplegar información de mapas base">
                 <i id="chevron_Basemap" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
@@ -317,9 +317,9 @@
             </div>
           </div>
           <div id="legend_Basemap" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #94a3b8;"></span><span>OpenStreetMap (siempre activo)</span></div>
             <div class="flex items-center gap-2"><span class="swatch-box" style="background: #64748b;"></span><span>Mapa de sombra (tiles/Mapas bases sombra)</span></div>
             <div class="flex items-center gap-2"><span class="swatch-box" style="background: #4d7c0f;"></span><span>Ortofoto (tiles/Mapa base Orto)</span></div>
-            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #94a3b8;"></span><span>OpenStreetMap (tile.openstreetmap.org)</span></div>
           </div>
         </div>
 
@@ -416,7 +416,7 @@
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas y Opacidad:</strong> Activa o desactiva las capas y despliega la flecha para ver facultades y ajustar la opacidad de los polígonos.</p>
-        <p><strong class="text-slate-800">Mapas Bases:</strong> Alterna entre <strong>Mapa de sombra</strong>, <strong>Ortofoto</strong> y <strong>OpenStreetMap</strong> desde el selector desplegable.</p>
+        <p><strong class="text-slate-800">Mapas Bases:</strong> OpenStreetMap permanece siempre visible; cambia entre <strong>Mapa de sombra</strong>, <strong>Ortofoto</strong> o <strong>Ninguno (solo OSM)</strong>.</p>
         <p><strong class="text-slate-800">Apartado 3D:</strong> Usa el botón <strong>Vista 3D</strong> en la barra superior para abrir el visor 3D e inspeccionar los modelos de edificios cuando estén cargados.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
@@ -980,7 +980,7 @@
     var bounds_group = new L.featureGroup([]);
     function setBounds() {}
 
-    /* Mapas base intercambiables: Mapa de sombra, Ortofoto y OpenStreetMap */
+    /* OSM siempre visible de fondo; selector controla Mapa de sombra / Ortofoto / Ninguno */
     map.createPane('pane_OSM_Base');
     map.getPane('pane_OSM_Base').style.zIndex = 350;
 
@@ -1014,7 +1014,8 @@
           switchedToPng = true;
           map.removeLayer(lyr);
           basemapLayers[key] = createLocalTileLayer(folderName, label, 'png', useTms);
-          if (activeBasemapKey === key && document.getElementById('chk_Basemap')?.checked) {
+          var chk = document.getElementById('chk_Basemap');
+          if (activeBasemapKey === key && (!chk || chk.checked)) {
             map.addLayer(basemapLayers[key]);
           }
         });
@@ -1037,19 +1038,25 @@
     function applyBasemapSelection() {
       var chk = document.getElementById('chk_Basemap');
       var sel = document.getElementById('sel_Basemap');
-      var nextKey = sel && basemapLayers[sel.value] ? sel.value : 'sombra';
+      var nextKey = sel ? sel.value : 'sombra';
       var enabled = chk ? chk.checked : true;
 
-      Object.keys(basemapLayers).forEach(function (k) {
+      if (basemapLayers.osm && !map.hasLayer(basemapLayers.osm)) {
+        map.addLayer(basemapLayers.osm);
+      }
+
+      ['sombra', 'orto'].forEach(function (k) {
         if (basemapLayers[k]) map.removeLayer(basemapLayers[k]);
       });
+
       activeBasemapKey = nextKey;
 
-      if (enabled && basemapLayers[activeBasemapKey]) {
-        map.addLayer(basemapLayers[activeBasemapKey]);
+      if (enabled && (nextKey === 'sombra' || nextKey === 'orto') && basemapLayers[nextKey]) {
+        map.addLayer(basemapLayers[nextKey]);
       }
     }
 
+    map.addLayer(basemapLayers.osm);
     map.addLayer(basemapLayers.sombra);
 
     function pop_calles_1(feature, layer) {
@@ -1517,7 +1524,7 @@
       }
       if (selBasemap) {
         selBasemap.addEventListener('change', function () {
-          if (chkBasemap && !chkBasemap.checked) {
+          if (chkBasemap && !chkBasemap.checked && selBasemap.value !== 'none') {
             chkBasemap.checked = true;
           }
           applyBasemapSelection();
@@ -1645,6 +1652,7 @@
       }
       bindLayerCheckboxes();
       applyBuildingOpacityControls();
+      applyBasemapSelection();
       populateEdificiosList('');
       syncAllLabels();
       refreshMapLayout();
