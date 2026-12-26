@@ -293,7 +293,7 @@
           </div>
         </div>
 
-        <!-- 5. Mapas bases (Selector desplegable: Mapa de sombra / Ortofoto) -->
+        <!-- 5. Mapas bases (Selector desplegable: Mapa de sombra / Ortofoto / OpenStreetMap) -->
         <div class="rounded-lg bg-slate-50 border border-slate-200 overflow-hidden">
           <div class="flex items-center justify-between p-2 text-xs gap-1.5">
             <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer shrink-0">
@@ -309,6 +309,7 @@
               >
                 <option value="sombra" selected>Mapa de sombra</option>
                 <option value="orto">Ortofoto</option>
+                <option value="osm">OpenStreetMap</option>
               </select>
               <button type="button" onclick="toggleLayerLegend('legend_Basemap', 'chevron_Basemap')" class="p-1 rounded hover:bg-slate-200/70 text-slate-600 transition shrink-0" title="Desplegar información de mapas base">
                 <i id="chevron_Basemap" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
@@ -318,6 +319,7 @@
           <div id="legend_Basemap" class="hidden px-2.5 pb-2.5 pt-1 border-t border-slate-200 bg-white space-y-1.5 text-[11px] text-slate-700">
             <div class="flex items-center gap-2"><span class="swatch-box" style="background: #64748b;"></span><span>Mapa de sombra (tiles/Mapas bases sombra)</span></div>
             <div class="flex items-center gap-2"><span class="swatch-box" style="background: #4d7c0f;"></span><span>Ortofoto (tiles/Mapa base Orto)</span></div>
+            <div class="flex items-center gap-2"><span class="swatch-box" style="background: #94a3b8;"></span><span>OpenStreetMap (tile.openstreetmap.org)</span></div>
           </div>
         </div>
 
@@ -414,7 +416,7 @@
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
         <p><strong class="text-slate-800">Capas y Opacidad:</strong> Activa o desactiva las capas y despliega la flecha para ver facultades y ajustar la opacidad de los polígonos.</p>
-        <p><strong class="text-slate-800">Mapas Bases:</strong> Alterna entre <strong>Mapa de sombra</strong> y <strong>Ortofoto</strong> desde el selector desplegable.</p>
+        <p><strong class="text-slate-800">Mapas Bases:</strong> Alterna entre <strong>Mapa de sombra</strong>, <strong>Ortofoto</strong> y <strong>OpenStreetMap</strong> desde el selector desplegable.</p>
         <p><strong class="text-slate-800">Apartado 3D:</strong> Usa el botón <strong>Vista 3D</strong> en la barra superior para abrir el visor 3D e inspeccionar los modelos de edificios cuando estén cargados.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
       </div>
@@ -978,13 +980,17 @@
     var bounds_group = new L.featureGroup([]);
     function setBounds() {}
 
-    /* Mapas base intercambiables: Mapa de sombra y Ortofoto (tiles/) */
+    /* Mapas base intercambiables: Mapa de sombra, Ortofoto y OpenStreetMap */
+    map.createPane('pane_OSM_Base');
+    map.getPane('pane_OSM_Base').style.zIndex = 350;
+
     map.createPane('pane_Basemap_0');
     map.getPane('pane_Basemap_0').style.zIndex = 400;
 
     var basemapLayers = {
       sombra: null,
-      orto: null
+      orto: null,
+      osm: null
     };
     var activeBasemapKey = 'sombra';
 
@@ -1015,6 +1021,15 @@
       }
       return lyr;
     }
+
+    basemapLayers.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      pane: 'pane_OSM_Base',
+      opacity: 1.0,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      minZoom: 1,
+      maxZoom: 28,
+      maxNativeZoom: 19
+    });
 
     basemapLayers.sombra = createLocalTileLayer('Mapas bases sombra', 'Mapa de sombra', 'jpg', false);
     basemapLayers.orto = createLocalTileLayer('Mapa base Orto', 'Ortofoto', 'jpg', false);
