@@ -205,7 +205,7 @@
               </button>
             </div>
           </div>
-          <div id="legend_Principales" class="hidden px-2.5 pb-2.5 pt-1.5 border-t border-blue-200/70 bg-white/90 space-y-2 text-[11px] text-slate-700">
+          <div id="legend_Principales" class="px-2.5 pb-2.5 pt-1.5 border-t border-blue-200/70 bg-white/90 space-y-2 text-[11px] text-slate-700">
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[10px] font-semibold text-slate-600">
                 <span>Opacidad polígonos</span>
@@ -213,18 +213,74 @@
               </div>
               <input type="range" id="rng_opacity_Principales" min="0" max="100" value="91" class="w-full h-1.5 accent-unahBlue cursor-pointer" />
             </div>
-            <div class="space-y-1.5 pt-1 border-t border-slate-100">
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,4,0,0.908);"></span><span>Ciencias</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(193,178,0,0.908);"></span><span>Ciencias Economicas</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(0,184,218,0.908);"></span><span>Ciencias Espaciales</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(8,0,94,0.908);"></span><span>Ciencias Juridicas</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(50,244,200,0.908);"></span><span>Ciencias Medicas</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(162,220,112,0.908);"></span><span>Ciencias Sociales</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(132,11,121,0.908);"></span><span>Humanidades y Artes</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(6,78,19,0.908);"></span><span>Ingenieria</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(240,225,141,0.908);"></span><span>Odontologia</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,132,0,0.908);"></span><span>VOAE</span></div>
-              <div class="flex items-center gap-2"><span class="swatch-box" style="background: rgba(255,255,255,0.908);"></span><span>Servicios Univeristarios</span></div>
+
+            <div class="pt-1.5 border-t border-slate-100 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-unahBlue">Clasificado por facultad</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button type="button" onclick="setAllFacultades(true)" class="text-unahLightBlue hover:underline font-semibold">Todas</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setAllFacultades(false)" class="text-slate-500 hover:underline font-semibold">Ninguna</button>
+                </div>
+              </div>
+
+              <div id="facultadesFilterList" class="space-y-1">
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias" checked />
+                  <span class="swatch-box" style="background: rgba(255,4,0,0.908);"></span>
+                  <span class="truncate">Ciencias</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias Economicas" checked />
+                  <span class="swatch-box" style="background: rgba(193,178,0,0.908);"></span>
+                  <span class="truncate">Ciencias Economicas</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias Espaciales" checked />
+                  <span class="swatch-box" style="background: rgba(0,184,218,0.908);"></span>
+                  <span class="truncate">Ciencias Espaciales</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias Juridicas" checked />
+                  <span class="swatch-box" style="background: rgba(8,0,94,0.908);"></span>
+                  <span class="truncate">Ciencias Juridicas</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias Medicas" checked />
+                  <span class="swatch-box" style="background: rgba(50,244,200,0.908);"></span>
+                  <span class="truncate">Ciencias Medicas</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ciencias Sociales" checked />
+                  <span class="swatch-box" style="background: rgba(162,220,112,0.908);"></span>
+                  <span class="truncate">Ciencias Sociales</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Humanidades y Artes" checked />
+                  <span class="swatch-box" style="background: rgba(132,11,121,0.908);"></span>
+                  <span class="truncate">Humanidades y Artes</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Ingenieria" checked />
+                  <span class="swatch-box" style="background: rgba(6,78,19,0.908);"></span>
+                  <span class="truncate">Ingenieria</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Odontologia" checked />
+                  <span class="swatch-box" style="background: rgba(240,225,141,0.908);"></span>
+                  <span class="truncate">Odontologia</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="VOAE" checked />
+                  <span class="swatch-box" style="background: rgba(255,132,0,0.908);"></span>
+                  <span class="truncate">VOAE</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded px-1 py-0.5">
+                  <input type="checkbox" class="chk-facultad w-3.5 h-3.5 rounded accent-unahBlue shrink-0" value="Servicios Univeristarios" checked />
+                  <span class="swatch-box" style="background: rgba(255,255,255,0.908);"></span>
+                  <span class="truncate">Servicios Univeristarios</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -415,7 +471,7 @@
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-800">Capas y Opacidad:</strong> Activa o desactiva las capas y despliega la flecha para ver facultades y ajustar la opacidad de los polígonos.</p>
+        <p><strong class="text-slate-800">Capas y Opacidad:</strong> Activa o desactiva las capas y despliega la flecha para filtrar por facultad y ajustar la opacidad de los polígonos.</p>
         <p><strong class="text-slate-800">Mapas Bases:</strong> OpenStreetMap permanece siempre visible; cambia entre <strong>Mapa de sombra</strong>, <strong>Ortofoto</strong> o <strong>Ninguno (solo OSM)</strong>.</p>
         <p><strong class="text-slate-800">Apartado 3D:</strong> Usa el botón <strong>Vista 3D</strong> en la barra superior para abrir el visor 3D e inspeccionar los modelos de edificios cuando estén cargados.</p>
         <p><strong class="text-slate-800">Ficha Técnica:</strong> Al cerrar la ficha el mapa ocupa todo el ancho libre; al tocar un edificio o el botón <strong>Ficha</strong> vuelve a mostrarse.</p>
@@ -1348,9 +1404,38 @@
     }
 
     var opacityPrincipales = 0.908;
+    var selectedFacultades = null;
+
+    function getSelectedFacultadesSet() {
+      var boxes = document.querySelectorAll('.chk-facultad');
+      if (!boxes.length) return null;
+      var set = new Set();
+      boxes.forEach(function (chk) {
+        if (chk.checked) set.add(chk.value);
+      });
+      return set;
+    }
+
+    function isFacultadVisible(fac) {
+      if (!selectedFacultades) return true;
+      return selectedFacultades.has(String(fac || '').trim());
+    }
+
     function style_EdificiosPrincipales_4_0(feature) {
+      var fac = String(feature.properties['facultad'] || '').trim();
+      var visible = isFacultadVisible(fac);
+      if (!visible) {
+        return {
+          pane: 'pane_EdificiosPrincipales_4',
+          opacity: 0,
+          weight: 0,
+          fill: false,
+          fillOpacity: 0,
+          interactive: false
+        };
+      }
       var borderOp = Math.min(1, Math.max(0.25, opacityPrincipales));
-      switch (String(feature.properties['facultad'])) {
+      switch (fac) {
         case 'Ciencias':
           return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,4,0,0.908)', interactive: true };
         case 'Ciencias Economicas':
@@ -1373,6 +1458,8 @@
           return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,132,0,0.908)', interactive: true };
         case 'Servicios Univeristarios':
           return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(255,255,255,0.908)', interactive: true };
+        default:
+          return { pane: 'pane_EdificiosPrincipales_4', opacity: borderOp, color: 'rgba(35,35,35,0.908)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: opacityPrincipales, fillColor: 'rgba(148,163,184,0.908)', interactive: true };
       }
     }
     map.createPane('pane_EdificiosPrincipales_4');
@@ -1389,6 +1476,22 @@
     });
     bounds_group.addLayer(layer_EdificiosPrincipales_4);
     map.addLayer(layer_EdificiosPrincipales_4);
+
+    function applyFacultadFilter() {
+      selectedFacultades = getSelectedFacultadesSet();
+      if (layer_EdificiosPrincipales_4 && layer_EdificiosPrincipales_4.setStyle) {
+        layer_EdificiosPrincipales_4.setStyle(style_EdificiosPrincipales_4_0);
+      }
+      syncAllLabels();
+      populateEdificiosList(document.getElementById('searchInput')?.value || '');
+    }
+
+    function setAllFacultades(checked) {
+      document.querySelectorAll('.chk-facultad').forEach(function (chk) {
+        chk.checked = Boolean(checked);
+      });
+      applyFacultadFilter();
+    }
 
     function applyBuildingOpacityControls() {
       var rngP = document.getElementById('rng_opacity_Principales');
@@ -1420,7 +1523,9 @@
       if (!geoJsonLayer || !geoJsonLayer.eachLayer) return;
       geoJsonLayer.eachLayer(function (lyr) {
         if (!lyr.getTooltip || !lyr.getTooltip()) return;
-        if (enabled && map.hasLayer(geoJsonLayer)) {
+        var fac = lyr.feature && lyr.feature.properties ? String(lyr.feature.properties.facultad || '').trim() : '';
+        var show = enabled && map.hasLayer(geoJsonLayer) && isFacultadVisible(fac);
+        if (show) {
           if (!lyr.isTooltipOpen()) lyr.openTooltip();
         } else {
           if (lyr.isTooltipOpen()) lyr.closeTooltip();
@@ -1455,6 +1560,7 @@
       var q = (filterText || '').toLowerCase().trim();
       var features = json_EdificiosPrincipales_4.features.filter(function (f) {
         var p = f.properties || {};
+        if (!isFacultadVisible(p.facultad)) return false;
         if (!q) return true;
         return String(p.id_edifici || '').toLowerCase().includes(q) ||
                String(p.nombre_of || '').toLowerCase().includes(q) ||
@@ -1515,6 +1621,10 @@
             syncAllLabels();
           });
         }
+      });
+
+      document.querySelectorAll('.chk-facultad').forEach(function (chk) {
+        chk.addEventListener('change', applyFacultadFilter);
       });
 
       var chkBasemap = document.getElementById('chk_Basemap');
@@ -1652,6 +1762,7 @@
       }
       bindLayerCheckboxes();
       applyBuildingOpacityControls();
+      applyFacultadFilter();
       applyBasemapSelection();
       populateEdificiosList('');
       syncAllLabels();
